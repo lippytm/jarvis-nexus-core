@@ -1,3 +1,83 @@
+# PR #5 current engineering review entry — November 30, 2026
+
+## Bounded revision history and publication budget review
+
+**Author preparation only; independent evaluation and owner release pending.**
+Selected source `846081604431731a023e916c9a933eb01b990ce9`, master memory257. The prior November25 entry
+is retained verbatim below and selects an older source. This refresh covers the
+subsequent multi-reviewer compatibility, revision-monotonicity and cooperative
+backup-publication budget changes. No evaluator is dispatched; this is not an
+accepted procedure, authenticated delivery or whole-PR approval.
+
+### Concrete review questions
+
+| Slice | Acceptance check | Limit |
+| --- | --- | --- |
+| Revision monotonicity | Individually valid rehashed memory/schema downgrades between historical entries must refuse backup publication; equal versions and forward upgrades remain valid. | Only retained metadata is compared. Missing history is not reconstructed; consistent tampering can evade checks. No conflicting row is selected as correct. |
+| Schema and reviewer compatibility | Across context versions1/2/3 and upgrades, retain two historical reviewer labels/timestamps/checksums plus one later current receipt per mission, all nine exact after backup/reopen. Preserve current-review invalidation and independent private records. | Synthetic labels/timestamps are not authenticated identities or independent consensus. |
+| Cooperative deadline | Expiry observed after validation or file fsync must refuse publication with source bytes/rows unchanged and no final/temporary backup. Check the existing hash/copy deadline and final pre-link gate. | A cooperative check cannot interrupt blocking SQLite/validation/read/fsync or guarantee ten-second completion. Slower valid backups may now refuse publication. |
+| Unknown publication outcome | File-fsync failure leaves no final output; directory-fsync failure after linking can leave a coherent private final file. Preserve no-clobber behavior and inspect before retry. | No automatic replay, restore, hold release, hosted worker or failover follows a check. |
+
+### Exact source manifest
+
+Exact selected Git blob bytes at `846081604431731a023e916c9a933eb01b990ce9`, narrower than the whole PR.
+Three actual-work receipt body checksums were recomputed by the author.
+
+| Input file | SHA-256 |
+| --- | --- |
+| [control_tower/handoffs.py](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/control_tower/handoffs.py) | `b69ef67202a32f93550e80d1a7374b8f9a43219aafe1a4bdff1bd2c7ef9c3942` |
+| [control_tower/network_contract.py](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/control_tower/network_contract.py) | `b0d85a821232988d9727e18b4a299c9f29c0918a49a0ece226159917f95de6e7` |
+| [scripts/jarvis_network.py](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/scripts/jarvis_network.py) | `5c3708effab5ba9d7a18549530b3ab5b88977955469c51c8f4e6af6ba7773953` |
+| [tests/test_handoff_context.py](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/tests/test_handoff_context.py) | `34477d2bb5c79051963546d49290826a0a729b7d04311a6db50eeaeb89a02d37` |
+| [tests/test_handoff_context_cli.py](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/tests/test_handoff_context_cli.py) | `c94b2dfc1929dfc42fa87c02d94e09231778530cc08b787a8aeb0f47476e4d90` |
+| [docs/HANDOFF_CONTEXT_PROFILE.md](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/docs/HANDOFF_CONTEXT_PROFILE.md) | `590b9b94b94a9b8bfff4139578124e9981967fabcb8fe5a867cf85cf3a417e7c` |
+| [docs/CODEX_JARVIS_READINESS.md](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/docs/CODEX_JARVIS_READINESS.md) | `2d6d219bf0bffc32da69b2ac3666380f13c2740f6e90d9383283699057cb1757` |
+| [docs/LOCAL_REVIEW_RECOVERY_RUNBOOK.md](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/docs/LOCAL_REVIEW_RECOVERY_RUNBOOK.md) | `a795d6f8dd03ebeb3f2985bdb72f9d39911d78d5eeef21306170bb793ca18c0c` |
+| [docs/evidence/archive-multi-reviewer-compatibility-20261126.json](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/docs/evidence/archive-multi-reviewer-compatibility-20261126.json) | `f26d4af167a2038e1f8c9fd73695b118b47aa4789daf35e88e43c8da633cf3c6` |
+| [docs/evidence/archive-revision-monotonicity-20261127.json](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/docs/evidence/archive-revision-monotonicity-20261127.json) | `7d822ea38f314d52ff17b698f7adf29a9836cddb6c12cd6a5e6a51cd1de5459d` |
+| [docs/evidence/backup-publication-budget-20261127.json](https://github.com/lippytm/jarvis-nexus-core/blob/846081604431731a023e916c9a933eb01b990ce9/docs/evidence/backup-publication-budget-20261127.json) | `caeed93a19299a499d9a11ea67109b76358ac20275345b0f7f329f9a0341a131` |
+
+### Reproduce, inspect and return
+
+The following four-test command passed at this input in a fresh isolated checkout.
+All74 tracked Python files syntax-compiled separately. These are author checks,
+not independent findings. No production code, test case or schema changes are
+introduced by this refresh.
+
+```sh
+python -m unittest tests.test_handoff_context.ContextTests.test_backup_rejects_archived_memory_and_schema_regressions tests.test_handoff_context.ContextTests.test_archive_terminal_history_retains_all_valid_context_versions_and_upgrades tests.test_handoff_context_cli.ContextCLITests.test_backup_budget_expiry_after_validation_or_file_sync_refuses_publication tests.test_handoff_context_cli.ContextCLITests.test_backup_fsync_failures_preserve_source_and_reconcilable_output
+```
+
+Use this refresh receipt's `checks.source_manifest` with `check-review-files`,
+the exact receipt file-byte digest, source/memory guards and all four identity
+guards. Optional `--verify-git-head` checks the declared root/HEAD, not clean
+status, unselected bytes, signatures, reviewer identity or future writes. Intake
+success is file-integrity evidence, not evaluator acceptance or a provider return.
+
+Return selected source `846081604431731a023e916c9a933eb01b990ce9`, memory257, reviewed
+file hashes, concrete findings or explicitly scoped no-findings, severity and
+reproduction, actual checks, remaining uncertainty and proposed next action.
+Later implementation changes need new exact-source review. Proposed procedures
+and memory writes remain separate from accepted facts and actual work receipts.
+Do not include credentials or unrelated private chats.
+
+Input [push CI](https://github.com/lippytm/jarvis-nexus-core/actions/runs/46087917745)
+and [PR CI](https://github.com/lippytm/jarvis-nexus-core/actions/runs/46087922952)
+passed 635 Python/74 syntax/181 web/278 container tests plus Compose checks.
+These are prior input results, not this refresh publication's CI or approval.
+Final publication verification belongs in the master cycle receipt.
+
+All17 portable targets/business areas retained; seven source PROJECTS separate.
+Codex remains distinct from ChatGPT/OpenAI API/GitHub. Trading Bots remains
+research/backtesting/paper only; RoboParty deferred. No new agents/connections,
+delivery, merge/deploy/publication/messages/spending/credential/permission/public
+access or schedule changes. Studio/Newsletter untouched. Leases/failover remain
+planned; costs/recovery time/review effort/reliability gain remain unmeasured.
+
+---
+
+## Historical November 25 source-bound review entry (retained verbatim)
+
 # PR #5 current engineering review entry — November 25, 2026
 
 ## Bounded archive integrity and compatibility review
