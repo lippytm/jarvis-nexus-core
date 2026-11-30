@@ -1,0 +1,116 @@
+{
+  "approval_state": "editorial_independent_and_owner_review_pending",
+  "artifact_sha256": {
+    "docs/media/jarvis-channel-drafts-20261130.md": "bf8d88007a39aba08a8aad48aeb5c41d8d6b81c917dd996f72b76838ca19f0f5"
+  },
+  "asset_id": "codex",
+  "budget": {
+    "additional_agents": 0,
+    "automatic_dispatch_retries": 0,
+    "draft_posts": 24,
+    "items": 1,
+    "purchases": 0
+  },
+  "change": "Author one 24-draft editorial day, four channel-specific candidates each for Facebook/LinkedIn/YouTube/Instagram/Threads/Substack, with original media/accessibility specifications and pinned internal evidence.",
+  "checkpoint": {
+    "next": "Owner/editorial review of exact drafts; create authorized assets/narration and retime before any proposed publishing action. Independent engineering review and authenticated delivery remain unfinished.",
+    "state": "24_private_editorial_candidates_prepared"
+  },
+  "checks": {
+    "authored_markdown": {
+      "accessibility_notes": 24,
+      "evidence_references": 24,
+      "media_specifications": 24,
+      "passed": true,
+      "unique_slots": 24
+    },
+    "content": {
+      "channels": {
+        "facebook": 4,
+        "instagram": 4,
+        "linkedin": 4,
+        "substack": 4,
+        "threads": 4,
+        "youtube": 4
+      },
+      "drafts": 24,
+      "independent_review": "not_established",
+      "intake_files": 11,
+      "owner_funding_routes_exact": {
+        "funding-7figures": "http://www.7figurescredit.com?a_aid=lippytm",
+        "funding-getbizfunds": "https://lippytmai.getbizfunds.com",
+        "partner-7figures": "http://join.7figurespartners.com/?a_aid=lippytm",
+        "partner-lendtrack": "http://lendtrack.ai/join/lippytmai"
+      },
+      "portable_targets": 17,
+      "publication_actions": 0,
+      "receipt_bodies_rehashed": 3,
+      "source_sha256": {
+        "docs/CODEX_JARVIS_READINESS.md": "2d6d219bf0bffc32da69b2ac3666380f13c2740f6e90d9383283699057cb1757",
+        "docs/evidence/archive-revision-monotonicity-20261127.json": "7d822ea38f314d52ff17b698f7adf29a9836cddb6c12cd6a5e6a51cd1de5459d",
+        "docs/evidence/backup-publication-budget-20261127.json": "caeed93a19299a499d9a11ea67109b76358ac20275345b0f7f329f9a0341a131",
+        "docs/evidence/backup-review-refresh-20261130.json": "22e6f3c9b9c9763e20a2cf4553eda366cff0958217407c97bf4d7792ba99cb93"
+      },
+      "syntax_files": 74,
+      "threads_under_authored_450_char_budget": true,
+      "unique_copy_bodies": 24,
+      "unique_slot_ids": 24,
+      "youtube_scripts_65_to_100_words": true
+    },
+    "diff_check": "passed",
+    "focused": {
+      "log_sha256": "38564fbd27cabf58e39fcd137ba81757b9c4a64c821dd96ad21186b93231ef30",
+      "passed": true,
+      "tests": 3
+    },
+    "full_local_suite": "Not repeated for content-only change; final publication CI in master Page",
+    "setup": "First helper invocation from /tmp failed project import before artifact creation; runpy from repository context succeeded. Harmless cwd probe had passed; no execution outage/recovery claimed."
+  },
+  "configuration_version": "codex.engineering.v1",
+  "execution_probe": {
+    "command": "pwd",
+    "cwd": "/workspace/scratch/f60520cf1699/jarvis-cycle",
+    "exit_code": 0,
+    "target": "codex"
+  },
+  "execution_state": "drafts_prepared_not_published",
+  "input_revision": "fbb1dbf8e11d5465b5c463567d803fb520487a8d",
+  "limitations": [
+    "Draft copy/media specifications only; no image/audio/new video produced, publication/schedule/connection established or independent review performed.",
+    "Copy relies on pinned repository behavior and synthetic tests, not operational reliability, authentication, certification or business results. Proposed dimensions and timing are production choices, not current platform rules.",
+    "All17 targets/business areas retained; funding URLs/customer-partner distinctions unchanged; Trading Bots research/paper only and RoboParty deferred.",
+    "No merge/deploy/publication/messages/spending/credential/permission/public-access or schedule changes; paused Studio/Newsletter untouched. No live worker/lease/failover claims."
+  ],
+  "memory_revision": 258,
+  "metrics": {
+    "completed_items": 1,
+    "costs_audience_results_review_effort_reliability_gain": "unmeasured",
+    "drafts_prepared": 24,
+    "duplicate_candidates": 0,
+    "failed_attempts": 1,
+    "finished_videos": 0,
+    "operational_dispatches": 0,
+    "published_posts": 0,
+    "resolved_setup_errors": 1,
+    "revision_conflicts": 0
+  },
+  "mission_id": "channel-drafts-20261130",
+  "permitted_actions": [
+    "prepare_drafts",
+    "local_checks",
+    "expected_head_draft_commit"
+  ],
+  "platform": "codex",
+  "prior_work": "Read current master258/receipt/shared requirement/Codex workflow/current branch/PR5/readiness/findings and existing daily media assignments. Engineering repairs and current review entry complete; no active retry. Existing four previews left untouched.",
+  "project_id": "ai-jarvis",
+  "record_sha256": "f88675a7565e417ad9e1ea6561ecc2bb81430e90cbe36ac54860d1d13464279a",
+  "record_type": "actual_work_receipt",
+  "return_binding": {
+    "artifact_paths": [
+      "docs/media/jarvis-channel-drafts-20261130.md"
+    ],
+    "commit_ci": "master Page final cycle receipt"
+  },
+  "schema_version": 1,
+  "visibility": "owner_private"
+}
