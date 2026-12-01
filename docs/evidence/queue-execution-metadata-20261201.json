@@ -1,0 +1,106 @@
+{
+  "approval_state": "independent_and_owner_exact_revision_review_pending",
+  "artifact_sha256": {
+    "control_tower/handoffs.py": "aa0ebdd128826cbe55eda480d8cf36304457acd7459992421c6e4828e2f6be4c",
+    "docs/HANDOFF_CONTEXT_PROFILE.md": "cf13ae78dba3d07a905a2229935b50ee11f0deea19fd4147577c579ba2328100",
+    "scripts/jarvis_network.py": "c65368234bf4dfa33d23eb598536225a0f893ea92ba0861c4e02f9a411645891",
+    "tests/test_handoff_context.py": "911e9da1088214efbf5d29eb2b50d203601367e1f2f83e2122cbd42c473dfa3e",
+    "tests/test_handoff_context_cli.py": "13fd5532ad089e935faed66330231fb6dd70528fcefa23ad6ad7886d71596440"
+  },
+  "asset_id": "codex",
+  "budget": {
+    "additional_agents": 0,
+    "automatic_dispatch_retries": 0,
+    "items": 1,
+    "purchases": 0
+  },
+  "change": "Add opt-in queue_report(include_execution_state=True)/CLI --include-execution-state. Explicit report v6 adds execution_state/control_state/recorded_attempts per selected binding. Default/False preserves existing v1-v5 byte-equivalent canonical reports and digests. No database migration or strict v1 packet change.",
+  "checkpoint": {
+    "next": "Reconcile publication CI, then independent exact-source review of v6 opt-in privacy/scoping/default compatibility before owner release; editorial and authenticated delivery reviews remain unfinished.",
+    "state": "queue_execution_metadata_checked"
+  },
+  "checks": {
+    "assertions": [
+      "All five legacy report variants remain exact under explicit False; stripping added v6 fields reconstructs each old canonical report and checksum.",
+      "Mixed synthetic unknown/paused, blocked/legacy and contextless records are distinguishable. Output omits private text/URLs and remains owner_private with no dispatch or completion authority.",
+      "Boolean misuse rejects before transaction; no read writes. Filtered snapshots invalidate on selected context/control edit; independent Gemini snapshot remains stable. Exact report survives read-only reopen with original private profile/hold and public-read refusal.",
+      "CLI saves fresh0600 metadata, refuses overwrite/stale output and rereads changed recorded attempt count without additional source writes."
+    ],
+    "baseline": "Feature addition, not a repaired production defect; no failed behavior baseline claimed.",
+    "diff_check": "passed",
+    "focused": {
+      "log_sha256": "5b77864fbfbbd098fdd6489a84e6d6b664c4a9fa641d1228c4ccf3dd58fdf39b",
+      "passed": true,
+      "tests": 4
+    },
+    "full": {
+      "errors": 0,
+      "failures": 0,
+      "passed": true,
+      "record_sha256": "0ff14cabb73ce946a161ee1c8588ba0a43c1c5bde59823ffc4932f114edb30d8",
+      "skipped": 0,
+      "syntax_files": 74,
+      "tests": 637
+    },
+    "portable_targets": 17,
+    "setup": "Initial verifier output path outside repository was rejected before tests ran; corrected to reports/r71-full.json and full verification passed. No runtime outage/recovery claimed.",
+    "web": {
+      "failures": 0,
+      "log_sha256": "54c68a10c25638f47b743cd7bae3b59df7a54e6c1e79963d194d6be48cacaf59",
+      "skipped": 0,
+      "tests": 181
+    }
+  },
+  "configuration_version": "codex.engineering.v1",
+  "execution_probe": {
+    "command": "pwd",
+    "cwd": "/workspace/scratch/f60520cf1699/jarvis-cycle",
+    "exit_code": 0,
+    "target": "codex"
+  },
+  "execution_state": "local_build_and_checks_passed",
+  "input_revision": "c7a5d4f2fa81ad783da532f864ae5573b23f7d01",
+  "limitations": [
+    "Synthetic local fixtures and stored metadata only; not actual worker execution, authenticated records, live connections, verified mission completion or independent review.",
+    "Recorded attempt values can be manually entered; duplicate_attempts remains not_recorded. Do not infer failure counts, costs, elapsed recovery time or reliability from this report.",
+    "Report is private but does not add ACL isolation; existing opaque identifiers and digests remain sensitive. No private profile/reference text is included. Scope/digest guards are observations, not leases or release permission.",
+    "No operational ledger changed, migrations, dispatch, retries, hold/review edits or new permissions. Old valid v1-v5 reports and strict version1 packets remain unchanged.",
+    "All17 targets/business areas and existing24 drafts/four previews retained; funding customer/partner routes unchanged. Trading Bots research/backtesting/paper only; RoboParty deferred.",
+    "No merge/deploy/publication/messages/spending/credentials/public-access/schedule changes; Studio/Newsletter untouched. Leases/failover remain planned."
+  ],
+  "memory_revision": 259,
+  "metrics": {
+    "completed_items": 1,
+    "costs_recovery_time_review_effort_reliability_gain": "unmeasured",
+    "duplicate_candidates": 0,
+    "failed_attempts": 1,
+    "operational_dispatches": 0,
+    "resolved_setup_errors": 1,
+    "revision_conflicts": 0,
+    "unexpected_final_test_failures": 0
+  },
+  "mission_id": "queue-execution-metadata-20261201",
+  "permitted_actions": [
+    "local_development",
+    "local_tests",
+    "expected_head_draft_commit"
+  ],
+  "platform": "codex",
+  "prior_work": "Read current master259/previous receipt/shared requirement/Codex workflow/current source/PR5/readiness/findings and existing queue report. Prior repairs and24 drafts complete; reviews pending, no active retry duplicated.",
+  "problem": "Queue aggregates show counts of stored execution/control states, but bindings omit individual state and attempt metadata; identifying blocked records otherwise requires another lookup or private context retrieval.",
+  "project_id": "ai-jarvis",
+  "record_sha256": "078759652bd858efda54610d9b2c6fc8aaf2b069cb53fd4b011973736f84c1a8",
+  "record_type": "actual_work_receipt",
+  "return_binding": {
+    "artifact_paths": [
+      "control_tower/handoffs.py",
+      "scripts/jarvis_network.py",
+      "tests/test_handoff_context.py",
+      "tests/test_handoff_context_cli.py",
+      "docs/HANDOFF_CONTEXT_PROFILE.md"
+    ],
+    "commit_ci": "master Page final cycle receipt"
+  },
+  "schema_version": 1,
+  "visibility": "owner_private"
+}

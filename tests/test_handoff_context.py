@@ -2560,6 +2560,75 @@ raise AssertionError("worker unexpectedly returned a receipt")
         self.assertEqual(self.ledger.queue_report(**args, destination_id="selected-destination"), selected)
         self.assertEqual(self.path.read_bytes(), before)
 
+    def test_queue_execution_metadata_is_opt_in_scoped_private_and_restart_safe(self):
+        self.profile = self.destination_profile("held-destination")
+        self.profile["control"]["state"] = "paused"
+        self.profile["execution"]["state"] = "outcome_unknown"
+        self.save()
+        self.stage("mission-two", target="gemini")
+        neighbor = self.context("mission-two")
+        self.ledger.save_context(neighbor, expected_revision=0)
+        self.ledger.stage(dict(schema_version=1, kind="jarvis.draft", project_id="ai-jarvis",
+            target="codex", text="Synthetic contextless record."), self.manifest,
+            assistant_id="memory-pilot.evaluator", handoff_id="contextless")
+        base = dict(project_id="ai-jarvis")
+        scopes = [base, {**base, "mission_id": "mission-one"}, {**base, "include_review_state": True},
+            {**base, "platform": "codex"}, {**base, "platform": "codex", "destination_id": "held-destination"}]
+        before = tuple(self.ledger.db.iterdump())
+        for version, scope in enumerate(scopes, 1):
+            legacy = self.ledger.queue_report(**scope)
+            self.assertEqual(legacy["schema_version"], version)
+            self.assertEqual(self.ledger.queue_report(**scope, include_execution_state=False), legacy)
+            report = self.ledger.queue_report(**scope, include_execution_state=True)
+            self.assertEqual(report["schema_version"], 6)
+            stripped = deepcopy(report)
+            for binding in stripped["bindings"]:
+                for key in ("execution_state", "control_state", "recorded_attempts"):
+                    binding.pop(key)
+            stripped["schema_version"] = version
+            stripped["report_sha256"] = digest({k: v for k, v in stripped.items() if k != "report_sha256"})
+            self.assertEqual(stripped, legacy)
+        report = self.ledger.queue_report(**base, include_execution_state=True)
+        observed = {b["handoff_id"]: (b["execution_state"], b["control_state"], b["recorded_attempts"])
+            for b in report["bindings"]}
+        self.assertEqual(observed, {"mission-one": ("outcome_unknown", "paused", 1),
+            "mission-two": ("execution_blocked", "legacy_uncontrolled", 1),
+            "contextless": ("without_context", "without_context", None)})
+        self.assertEqual(report["visibility"], "owner_private")
+        self.assertFalse(report["dispatch_authorized"])
+        self.assertEqual(report["duplicate_attempts"], "not_recorded")
+        self.assertEqual(report["completion_verification"], "not_established")
+        self.assertNotIn("Synthetic", json.dumps(report))
+        self.assertNotIn("example.invalid", json.dumps(report))
+        for invalid in (1, 0, "true", None, []):
+            with patch.object(self.ledger, "_transaction") as transaction:
+                with self.assertRaisesRegex(ValueError, "include-execution-state"):
+                    self.ledger.queue_report(**base, include_execution_state=invalid)
+                transaction.assert_not_called()
+        self.assertEqual(tuple(self.ledger.db.iterdump()), before)
+        selected = {**base, "mission_id": "mission-one", "include_execution_state": True}
+        independent = {**base, "platform": "gemini", "include_execution_state": True}
+        old = self.ledger.queue_report(**selected)
+        other = self.ledger.queue_report(**independent)
+        self.profile["memory_revision"] = 2
+        self.profile["control"]["state"] = "cancelled"
+        self.ledger.save_context(self.profile, expected_revision=1)
+        with self.assertRaisesRegex(ValueError, "queue report is stale"):
+            self.ledger.queue_report(**selected, expected_sha256=old["report_sha256"])
+        current = self.ledger.queue_report(**selected)
+        self.assertEqual(current["bindings"][0]["control_state"], "cancelled")
+        self.assertEqual(current["bindings"][0]["execution_state"], "outcome_unknown")
+        self.assertEqual(self.ledger.queue_report(**independent, expected_sha256=other["report_sha256"]), other)
+        self.ledger.close()
+        source_bytes = self.path.read_bytes()
+        self.ledger = HandoffLedger(self.path, read_only=True)
+        self.assertEqual(self.ledger.queue_report(**selected, expected_sha256=current["report_sha256"]), current)
+        self.assertEqual(self.ledger.queue_report(**independent), other)
+        self.assertEqual(self.load(expected_memory_revision=2)["profile"], self.profile)
+        with self.assertRaisesRegex(ValueError, "private context"):
+            self.load(expected_memory_revision=2, audience="public_candidate")
+        self.assertEqual(self.path.read_bytes(), source_bytes)
+
     def test_platform_queue_selection_retains_holds_guards_and_legacy_reports(self):
         args = dict(project_id="ai-jarvis")
         unconfigured = self.ledger.queue_report(**args, platform="codex")

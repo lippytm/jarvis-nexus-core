@@ -472,6 +472,7 @@ def main(argv=None):
     queue.add_argument("--platform", help="Select one portable target in a version-4 report; may combine with --mission")
     queue.add_argument("--destination", help="Select one destination with required platform scope (version-5 report)")
     queue.add_argument("--include-review-state", action="store_true", help="Include local exact-review status (version-3 report)")
+    queue.add_argument("--include-execution-state", action="store_true", help="Include recorded execution/control/attempt metadata per binding (version-6 report)")
     queue.add_argument("--expected-report-digest", help="Refuse a changed queue snapshot before saving output")
     queue.add_argument("--out", help="Save private report to a fresh file instead of printing its contents")
     destination_status = commands.add_parser("destination-status")
@@ -657,7 +658,8 @@ def main(argv=None):
                 elif args.command == "queue-report":
                     result = ledger.queue_report(project_id=args.project, mission_id=args.mission,
                         expected_sha256=args.expected_report_digest, include_review_state=args.include_review_state,
-                        platform=args.platform, destination_id=args.destination)
+                        platform=args.platform, destination_id=args.destination,
+                        include_execution_state=args.include_execution_state)
                 elif args.command == "destination-status":
                     result = ledger.destination_status(project_id=args.project, platform=args.platform,
                         destination_id=args.destination, include_digest=args.include_digest,

@@ -240,6 +240,21 @@ An unknown mission returns an empty report, not proof that the mission completed
 The same private-file, no-overwrite and read-only rules apply. This is selective
 local retrieval, not authentication, dispatch or a future revision/release gate.
 
+Opt in to queue-report `--include-execution-state` (API
+`include_execution_state=True`) for a version-6 report. Each selected binding adds
+`execution_state`, `control_state` and `recorded_attempts`, letting an operator
+identify recorded blocked/unknown outcomes without retrieving private context
+text, execution detail or reference URLs. Contextless bindings use `without_context`
+for both states and null for the attempt count; schema-1 contexts use
+`legacy_uncontrolled`. Existing selectors and optional review flags still apply.
+Omitting the flag or passing False preserves the exact existing version-1/2/3/4/5
+report shapes and checksums. Non-boolean API values reject before a transaction.
+The version-6 digest binds the added metadata and opt-in; retain the same scope
+and flags when comparing snapshots. Reads remain owner_private and do not alter
+holds, attempts or reviews. These are locally recorded values, not authenticated
+execution, verified completion or a live worker measurement. Duplicate attempts
+remain `not_recorded`; costs/recovery time/reliability gain are not inferred.
+
 Opt in to `--include-review-state` (API `include_review_state=True`) for a
 version-3 report with `handoff_review_current` and `context_review_current` on each
 binding. A contextless record has a null context-review value. Review labels and

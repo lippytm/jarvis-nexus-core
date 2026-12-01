@@ -313,8 +313,10 @@ class HandoffLedger:
                     "model_calls": 0, "external_actions": 0}
 
     def queue_report(self, *, project_id, mission_id=None, expected_sha256=None, include_review_state=False,
-                     platform=None, destination_id=None):
+                     platform=None, destination_id=None, include_execution_state=False):
         """Private counts of recorded states, never live worker/completion metrics."""
+        if type(include_execution_state) is not bool:
+            raise ValueError("include-execution-state must be boolean")
         if type(include_review_state) is not bool:
             raise ValueError("include-review-state must be boolean")
         if not isinstance(project_id, str) or project_id not in PROJECTS:
@@ -364,6 +366,11 @@ class HandoffLedger:
                 else:
                     execution["without_context"] += 1
                     controls["without_context"] += 1
+                if include_execution_state:
+                    binding.update(execution_state=profile["execution"]["state"] if selected is not None else "without_context",
+                        control_state=(profile["control"]["state"] if profile["schema_version"] >= 2 else "legacy_uncontrolled")
+                            if selected is not None else "without_context",
+                        recorded_attempts=profile["execution"]["attempts"] if selected is not None else None)
                 if include_review_state:
                     binding.update(handoff_review_current=row["reviewed_digest"] == row["digest"],
                         context_review_current=(selected[0]["reviewed_digest"] == selected[0]["digest"]
@@ -382,6 +389,8 @@ class HandoffLedger:
                 result.update(schema_version=4, platform=platform)
             if destination_id is not None:
                 result.update(schema_version=5, destination_id=destination_id)
+            if include_execution_state:
+                result.update(schema_version=6)
             report = {**result, "report_sha256": digest(result)}
             if expected_sha256 is not None and report["report_sha256"] != expected_sha256:
                 raise ValueError("queue report is stale; retrieve current metadata again")

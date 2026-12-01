@@ -1162,6 +1162,43 @@ class ContextCLITests(unittest.TestCase):
         self.assertFalse((self.root / "absent").exists())
         self.assertEqual(self.db.read_bytes(), before)
 
+    def test_cli_queue_execution_metadata_saves_private_snapshot_and_refuses_stale_output(self):
+        self.assertEqual(self.save().returncode, 0)
+        args = ("--read-only", "queue-report", "--project", "ai-jarvis")
+        legacy = self.cli(*args)
+        self.assertEqual(legacy.returncode, 0, legacy.stderr)
+        self.assertEqual(json.loads(legacy.stdout)["schema_version"], 1)
+        self.assertNotIn("execution_state", json.loads(legacy.stdout)["bindings"][0])
+        before = self.db.read_bytes()
+        output = "private/execution.json"
+        result = self.cli(*args, "--include-execution-state", "--out", output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = self.root / output
+        content = path.read_bytes()
+        report = json.loads(content)
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(report["schema_version"], 6)
+        self.assertEqual(report["bindings"][0]["execution_state"], "execution_blocked")
+        self.assertEqual(report["bindings"][0]["control_state"], "legacy_uncontrolled")
+        self.assertEqual(report["bindings"][0]["recorded_attempts"], 1)
+        self.assertEqual(report["visibility"], "owner_private")
+        self.assertNotIn("Synthetic", content.decode())
+        self.assertEqual(self.cli(*args, "--include-execution-state", "--out", output).returncode, 1)
+        self.assertEqual(path.read_bytes(), content)
+        self.assertEqual(self.db.read_bytes(), before)
+        self.profile["execution"]["attempts"] = 2
+        self.write(self.profile)
+        self.assertEqual(self.save(1).returncode, 0)
+        changed = self.db.read_bytes()
+        stale = self.cli(*args, "--include-execution-state", "--expected-report-digest", report["report_sha256"],
+            "--out", "private/stale.json")
+        self.assertEqual(stale.returncode, 1, stale.stderr)
+        self.assertFalse((self.root / "private/stale.json").exists())
+        current = self.cli(*args, "--include-execution-state")
+        self.assertEqual(current.returncode, 0, current.stderr)
+        self.assertEqual(json.loads(current.stdout)["bindings"][0]["recorded_attempts"], 2)
+        self.assertEqual(self.db.read_bytes(), changed)
+
     def test_cli_queue_report_is_read_only_and_rejects_missing_database(self):
         self.assertEqual(self.save().returncode, 0)
         before = self.db.read_bytes()
