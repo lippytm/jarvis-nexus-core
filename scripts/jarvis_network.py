@@ -17,7 +17,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from control_tower.handoffs import HandoffLedger
+from control_tower.handoffs import HandoffLedger, MAX_HANDOFFS
 from control_tower.connections import verify_github_commit_response, validate_destination_registry, inspect_destination_registry
 from control_tower.network_contract import MAX_PACKET_BYTES, PROJECTS, TARGETS, canonical, load_packet, digest, require_digest, require_identifier, require_text, _unique_object
 from control_tower.validation import json_record_errors
@@ -473,6 +473,7 @@ def main(argv=None):
     queue.add_argument("--destination", help="Select one destination with required platform scope (version-5 report)")
     queue.add_argument("--include-review-state", action="store_true", help="Include local exact-review status (version-3 report)")
     queue.add_argument("--include-execution-state", action="store_true", help="Include recorded execution/control/attempt metadata per binding (version-6 report)")
+    queue.add_argument("--max-bindings", type=int, help="Refuse selections above this binding count, 1..1000 (version-7 report)")
     queue.add_argument("--expected-report-digest", help="Refuse a changed queue snapshot before saving output")
     queue.add_argument("--out", help="Save private report to a fresh file instead of printing its contents")
     destination_status = commands.add_parser("destination-status")
@@ -511,6 +512,8 @@ def main(argv=None):
     demo.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     try:
+        if args.command == "queue-report" and args.max_bindings is not None and not 1 <= args.max_bindings <= MAX_HANDOFFS:
+            raise ValueError("max-bindings must be an integer from 1 to 1000")
         if args.read_only and args.command not in {"status", "load-context", "inspect-recovery",
             "check-recovery", "prepare-reconciliation", "destination-status", "bind-observation", "backup-ledger", "check-backup-digest", "check-review-files", "queue-report", "load-checkpoint", "list-checkpoints", "inspect-registry", "check-review-receipt", "load-review-receipt"}:
             raise ValueError("read-only mode permits inspection and backup commands only")
@@ -659,7 +662,7 @@ def main(argv=None):
                     result = ledger.queue_report(project_id=args.project, mission_id=args.mission,
                         expected_sha256=args.expected_report_digest, include_review_state=args.include_review_state,
                         platform=args.platform, destination_id=args.destination,
-                        include_execution_state=args.include_execution_state)
+                        include_execution_state=args.include_execution_state, max_bindings=args.max_bindings)
                 elif args.command == "destination-status":
                     result = ledger.destination_status(project_id=args.project, platform=args.platform,
                         destination_id=args.destination, include_digest=args.include_digest,

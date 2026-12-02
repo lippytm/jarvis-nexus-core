@@ -2560,6 +2560,72 @@ raise AssertionError("worker unexpectedly returned a receipt")
         self.assertEqual(self.ledger.queue_report(**args, destination_id="selected-destination"), selected)
         self.assertEqual(self.path.read_bytes(), before)
 
+    def test_queue_binding_budget_refuses_partial_results_and_preserves_scoped_restart(self):
+        self.profile = self.destination_profile("held-destination")
+        self.profile["control"]["state"] = "paused"
+        self.profile["execution"]["state"] = "outcome_unknown"
+        self.save()
+        self.stage("mission-two", target="gemini")
+        neighbor = self.context("mission-two")
+        self.ledger.save_context(neighbor, expected_revision=0)
+        base = dict(project_id="ai-jarvis")
+        scopes = [base, {**base, "mission_id": "mission-one"}, {**base, "include_review_state": True},
+            {**base, "platform": "codex"}, {**base, "platform": "codex", "destination_id": "held-destination"},
+            {**base, "include_execution_state": True, "include_review_state": True}]
+        before = tuple(self.ledger.db.iterdump())
+        for version, scope in enumerate(scopes, 1):
+            legacy = self.ledger.queue_report(**scope)
+            self.assertEqual(legacy["schema_version"], version)
+            self.assertEqual(self.ledger.queue_report(**scope, max_bindings=None), legacy)
+            bounded = self.ledger.queue_report(**scope, max_bindings=2)
+            self.assertEqual(bounded["schema_version"], 7)
+            self.assertEqual(bounded["max_bindings"], 2)
+            restored = {k: v for k, v in bounded.items() if k not in {"max_bindings", "report_sha256"}}
+            restored["schema_version"] = version
+            self.assertEqual({**restored, "report_sha256": digest(restored)}, legacy)
+        for invalid in (0, -1, 1001, True, False, 1.0, "1", [], {}):
+            with self.subTest(invalid=invalid), patch.object(self.ledger, "_transaction") as transaction:
+                with self.assertRaisesRegex(ValueError, "max-bindings"):
+                    self.ledger.queue_report(**base, max_bindings=invalid)
+                transaction.assert_not_called()
+        with self.assertRaisesRegex(ValueError, "binding budget exceeded"):
+            self.ledger.queue_report(**base, max_bindings=1)
+        self.assertEqual(tuple(self.ledger.db.iterdump()), before)
+        chosen = {**base, "platform": "codex", "destination_id": "held-destination",
+            "mission_id": "mission-one", "max_bindings": 1,
+            "include_execution_state": True, "include_review_state": True}
+        selected = self.ledger.queue_report(**chosen)
+        binding = selected["bindings"][0]
+        self.assertEqual((binding["execution_state"], binding["control_state"], binding["recorded_attempts"]),
+            ("outcome_unknown", "paused", 1))
+        self.assertEqual(selected["visibility"], "owner_private")
+        self.assertFalse(selected["dispatch_authorized"])
+        self.assertNotIn("Synthetic", json.dumps(selected))
+        self.assertNotIn("example.invalid", json.dumps(selected))
+        self.assertEqual(self.ledger.queue_report(**base, platform="github", max_bindings=1)["bindings"], [])
+        with self.assertRaisesRegex(ValueError, "queue report is stale"):
+            self.ledger.queue_report(**{**chosen, "max_bindings": 2}, expected_sha256=selected["report_sha256"])
+        neighbor["memory_revision"] = 2
+        neighbor["execution"]["detail"] = "Synthetic unrelated revision."
+        self.ledger.save_context(neighbor, expected_revision=1)
+        self.assertEqual(self.ledger.queue_report(**chosen, expected_sha256=selected["report_sha256"]), selected)
+        self.profile["memory_revision"] = 2
+        self.profile["control"]["state"] = "cancelled"
+        self.ledger.save_context(self.profile, expected_revision=1)
+        with self.assertRaisesRegex(ValueError, "queue report is stale"):
+            self.ledger.queue_report(**chosen, expected_sha256=selected["report_sha256"])
+        current = self.ledger.queue_report(**chosen)
+        self.ledger.close()
+        source_bytes = self.path.read_bytes()
+        self.ledger = HandoffLedger(self.path, read_only=True)
+        self.assertEqual(self.ledger.queue_report(**chosen, expected_sha256=current["report_sha256"]), current)
+        with self.assertRaisesRegex(ValueError, "binding budget exceeded"):
+            self.ledger.queue_report(**base, max_bindings=1)
+        self.assertEqual(self.load(expected_memory_revision=2)["profile"], self.profile)
+        with self.assertRaisesRegex(ValueError, "private context"):
+            self.load(expected_memory_revision=2, audience="public_candidate")
+        self.assertEqual(self.path.read_bytes(), source_bytes)
+
     def test_queue_execution_metadata_is_opt_in_scoped_private_and_restart_safe(self):
         self.profile = self.destination_profile("held-destination")
         self.profile["control"]["state"] = "paused"

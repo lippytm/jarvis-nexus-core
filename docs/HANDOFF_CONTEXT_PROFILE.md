@@ -240,6 +240,25 @@ An unknown mission returns an empty report, not proof that the mission completed
 The same private-file, no-overwrite and read-only rules apply. This is selective
 local retrieval, not authentication, dispatch or a future revision/release gate.
 
+Optional `queue-report --max-bindings N` (API `max_bindings=N`) selects an
+explicit version-7 report with a strict integer budget from 1 through 1000.
+If the selected project/mission/platform/destination scope contains more bindings,
+the whole read fails with an instruction to narrow scope; no truncated success or
+partial report file is returned. Empty selections are valid. API misuse rejects
+before the read transaction; CLI range misuse rejects before opening a ledger.
+The budget is included in the report digest and composes with optional review and
+execution metadata. Keep the same budget, selectors and flags for snapshot checks.
+Omitting the budget or passing None preserves exact version-1 through version-6
+report shapes and checksums. This separate report version does not change stored
+contexts or strict version-1 packets. Existing private output, no-overwrite,
+revision, hold and read-only rules still apply.
+
+This bounds selected result cardinality only, not rows scanned, parsing bytes,
+I/O, elapsed time or access rights. Existing stored-record validation still applies
+before an over-budget refusal. It is not pagination, authentication, a worker
+lease, dispatch permission or a later release gate. No operational queue or live
+mission completion is established by the synthetic regression fixtures.
+
 Opt in to queue-report `--include-execution-state` (API
 `include_execution_state=True`) for a version-6 report. Each selected binding adds
 `execution_state`, `control_state` and `recorded_attempts`, letting an operator

@@ -313,8 +313,10 @@ class HandoffLedger:
                     "model_calls": 0, "external_actions": 0}
 
     def queue_report(self, *, project_id, mission_id=None, expected_sha256=None, include_review_state=False,
-                     platform=None, destination_id=None, include_execution_state=False):
+                     platform=None, destination_id=None, include_execution_state=False, max_bindings=None):
         """Private counts of recorded states, never live worker/completion metrics."""
+        if max_bindings is not None and (type(max_bindings) is not int or not 1 <= max_bindings <= MAX_HANDOFFS):
+            raise ValueError("max-bindings must be an integer from 1 to 1000")
         if type(include_execution_state) is not bool:
             raise ValueError("include-execution-state must be boolean")
         if type(include_review_state) is not bool:
@@ -349,6 +351,8 @@ class HandoffLedger:
                 if destination_id is not None and (selected is None
                     or selected[1].get("destination_id") != destination_id):
                     continue
+                if max_bindings is not None and len(bindings) >= max_bindings:
+                    raise ValueError("queue binding budget exceeded; narrow the scope")
                 handoffs[row["state"]] += 1
                 binding = {"handoff_id": row["id"], "handoff_sha256": row["digest"],
                            "state": row["state"], "source_revision": body["source_revision"],
@@ -391,6 +395,8 @@ class HandoffLedger:
                 result.update(schema_version=5, destination_id=destination_id)
             if include_execution_state:
                 result.update(schema_version=6)
+            if max_bindings is not None:
+                result.update(schema_version=7, max_bindings=max_bindings)
             report = {**result, "report_sha256": digest(result)}
             if expected_sha256 is not None and report["report_sha256"] != expected_sha256:
                 raise ValueError("queue report is stale; retrieve current metadata again")

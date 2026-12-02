@@ -1162,6 +1162,57 @@ class ContextCLITests(unittest.TestCase):
         self.assertFalse((self.root / "absent").exists())
         self.assertEqual(self.db.read_bytes(), before)
 
+    def test_cli_queue_binding_budget_has_no_partial_file_and_binds_scope_and_limit(self):
+        self.assertEqual(self.save().returncode, 0)
+        with HandoffLedger(self.db) as ledger:
+            manifest = build_swarm("ai-jarvis", ["codex"], swarm_id="second-cli", source_revision=REVISION)
+            ledger.stage(dict(schema_version=1, kind="jarvis.draft", project_id="ai-jarvis",
+                target="codex", text="Synthetic independent task."), manifest,
+                assistant_id="second-cli.builder", handoff_id="second-task")
+        args = ("--read-only", "queue-report", "--project", "ai-jarvis")
+        before = self.db.read_bytes()
+        refused = self.cli(*args, "--max-bindings", "1", "--out", "rejected/partial.json")
+        self.assertEqual(refused.returncode, 1, refused.stderr)
+        self.assertIn("binding budget exceeded", refused.stderr)
+        self.assertEqual(refused.stdout, "")
+        self.assertFalse((self.root / "rejected").exists())
+        whole = self.cli(*args, "--max-bindings", "2")
+        self.assertEqual(whole.returncode, 0, whole.stderr)
+        whole_report = json.loads(whole.stdout)
+        self.assertEqual(whole_report["handoff_count"], 2)
+        self.assertEqual(whole_report["schema_version"], 7)
+        self.assertEqual(whole_report["bindings"][1]["mission_id"], None)
+        selected_args = (*args, "--mission", "cli-task", "--include-execution-state")
+        output = "private/bounded.json"
+        result = self.cli(*selected_args, "--max-bindings", "1", "--out", output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = self.root / output
+        content = path.read_bytes()
+        report = json.loads(content)
+        self.assertEqual(report["max_bindings"], 1)
+        self.assertEqual(report["handoff_count"], 1)
+        self.assertEqual(report["bindings"][0]["execution_state"], "execution_blocked")
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(self.cli(*selected_args, "--max-bindings", "1", "--out", output).returncode, 1)
+        self.assertEqual(path.read_bytes(), content)
+        for options in (("--max-bindings", "2"), ("--max-bindings", "1", "--include-review-state")):
+            stale = self.cli(*selected_args, *options, "--expected-report-digest", report["report_sha256"],
+                "--out", "stale/report.json")
+            self.assertEqual(stale.returncode, 1, stale.stderr)
+            self.assertIn("queue report is stale", stale.stderr)
+            self.assertFalse((self.root / "stale").exists())
+        resumed = self.cli(*selected_args, "--max-bindings", "1", "--expected-report-digest", report["report_sha256"])
+        self.assertEqual(resumed.returncode, 0, resumed.stderr)
+        self.assertEqual(json.loads(resumed.stdout), report)
+        for invalid in ("0", "-1", "1001", "1.0", "true"):
+            rejected = self.cli(*args, "--max-bindings", invalid, "--out", "invalid/report.json",
+                database="absent/ledger.sqlite3")
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("max-bindings", rejected.stderr)
+            self.assertFalse((self.root / "invalid").exists())
+            self.assertFalse((self.root / "absent").exists())
+        self.assertEqual(self.db.read_bytes(), before)
+
     def test_cli_queue_execution_metadata_saves_private_snapshot_and_refuses_stale_output(self):
         self.assertEqual(self.save().returncode, 0)
         args = ("--read-only", "queue-report", "--project", "ai-jarvis")
