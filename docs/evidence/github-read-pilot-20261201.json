@@ -1,0 +1,191 @@
+{
+  "actual_provider_read": {
+    "observation": "docs/evidence/github-commit-observation-20261201.json",
+    "observed_at_semantics": "Collector timestamp after the selected read, not provider attestation",
+    "response_bytes": 1224,
+    "response_sha256": "5ee2ca3b16e6e7538bc55847dc36d047ba61cc918918b864e372f8f52f24c803",
+    "retention": "docs/evidence/github-commit-response-20261201.json",
+    "source_sha": "6399cf2dee1c2b3a9d0d744d93595e553ba2caeb",
+    "tool": "github_fetch",
+    "url": "https://api.github.com/repos/lippytm/jarvis-nexus-core/git/commits/6399cf2dee1c2b3a9d0d744d93595e553ba2caeb",
+    "wire_format": "Exact tool-returned content string encoded as UTF-8, not an HTTP-wire capture"
+  },
+  "approval_state": "registry_proposal_and_independent_owner_review_pending",
+  "artifact_sha256": {
+    "docs/evidence/github-commit-observation-20261201.json": "7b2bc50dcdda8e71b97811291acc784cb36a370d10c84ca2b5cb8d998577f30e",
+    "docs/evidence/github-commit-response-20261201.json": "5ee2ca3b16e6e7538bc55847dc36d047ba61cc918918b864e372f8f52f24c803"
+  },
+  "asset_id": "codex",
+  "budget": {
+    "additional_agents": 0,
+    "automatic_dispatch_retries": 0,
+    "items": 1,
+    "purchases": 0,
+    "selected_commit_reads": 1
+  },
+  "change": "Retain one actual native-tool Git-data commit response and read observation; verify exact repository/SHA/URL/response bytes and existing proposed destination mapping in an isolated local ledger. No production code or schema change.",
+  "checkpoint": {
+    "next": "Independent review of selected resource/configuration provenance and retained response before accepting any operational registry; worker/provider delivery remains unimplemented and owner gate retained.",
+    "state": "selected_github_read_binding_verified"
+  },
+  "checks": {
+    "diff_check": "passed",
+    "focused": {
+      "log_sha256": "f3fd74346cea500e44550ebda35f4a3a4d4a9a4be96f3348a5a370c5569752bd",
+      "passed": true,
+      "tests": 3
+    },
+    "full_local_suite": "Not repeated for evidence-only change; publication CI in master Page",
+    "identity_and_exact_bytes": "passed against actual retained tool response",
+    "independent_profile_and_holds_retained": true,
+    "negative_cases_refused": [
+      "wrong_resource",
+      "changed_response_bytes",
+      "stale_memory",
+      "stale_context_revision",
+      "private_public_bundle"
+    ],
+    "portable_targets": 17,
+    "read_only_reopen": "same binding receipt on two separate read-only opens; original database bytes unchanged",
+    "setup": "Initial unittest class name was incorrect: two tests passed and one loader error occurred. Corrected class selection then passed all3; no provider/runtime failure claimed.",
+    "syntax_files": 74
+  },
+  "configuration_version": "codex.engineering.v1",
+  "configured_binding_receipt": {
+    "destination_observation": {
+      "asset_id": "read-pilot-20261201.builder",
+      "configuration_version": "github-read.v1",
+      "context_revision": 1,
+      "context_sha256": "7a4779b28ad9c6ac39d314aaab7d4c6d5065ab75058606cd4101b705a130548c",
+      "destination_id": "repo-lippytm-jarvis-nexus-core",
+      "dispatch_authorized": false,
+      "external_actions": 0,
+      "handoff_id": "github-commit-read-20261201",
+      "handoff_sha256": "c2ebdc1c281f1c4eb1bca8f2517fe2291bb01b4e0882f744c182595b8aa8632f",
+      "kind": "jarvis.destination_observation",
+      "memory_revision": 260,
+      "mission_id": "github-commit-read-20261201",
+      "observation": {
+        "connector": "github",
+        "evidence_url": "https://api.github.com/repos/lippytm/jarvis-nexus-core/git/commits/6399cf2dee1c2b3a9d0d744d93595e553ba2caeb",
+        "observed_at": "2026-12-01T23:31:36.219665+00:00",
+        "operation": "read",
+        "record_sha256": "c5a9111ce95da5a38e9aa75624f4e39d3fb66a1420986872ce2e58957c32dc8b",
+        "response_sha256": "5ee2ca3b16e6e7538bc55847dc36d047ba61cc918918b864e372f8f52f24c803",
+        "scope": "Selected native-tool Git-data commit read for current draft engineering source; no worker dispatch.",
+        "source_revision": "6399cf2dee1c2b3a9d0d744d93595e553ba2caeb"
+      },
+      "observation_status": "read_observed",
+      "observation_verification": "integrity_only",
+      "platform": "github",
+      "project_id": "ai-jarvis",
+      "receipt_sha256": "b0ee3a5d23478ddb17a384119a0eb41cfc4c8769d362de7cb2b9b72c54d6ea8f",
+      "review_state": "proposed",
+      "runtime_available": "unknown",
+      "schema_version": 1,
+      "source_revision": "6399cf2dee1c2b3a9d0d744d93595e553ba2caeb",
+      "visibility": "owner_private"
+    },
+    "dispatch_authorized": false,
+    "external_actions": 0,
+    "kind": "jarvis.configured_destination_observation",
+    "mapping_verification": "supplied_configuration_only",
+    "receipt_sha256": "7394b7632a727c9282303224a55c9617747db2ef6ee5414026ddf76b20809553",
+    "registry_binding": {
+      "configuration_version": "github-read.v1",
+      "entry": {
+        "allowed_actions": [
+          "read"
+        ],
+        "destination_id": "repo-lippytm-jarvis-nexus-core",
+        "platform": "github",
+        "project_id": "ai-jarvis",
+        "resource_id": "lippytm/jarvis-nexus-core"
+      },
+      "registry_id": "read-pilot-proposal-20261201",
+      "registry_sha256": "4a229d07cab1c7a595cfd6b24ff686c793f9cc2917289683fe8f68fd8ed96067",
+      "revision": 1,
+      "source_revision": "6399cf2dee1c2b3a9d0d744d93595e553ba2caeb"
+    },
+    "schema_version": 1,
+    "sender_authentication": "not_established",
+    "visibility": "owner_private"
+  },
+  "execution_probe": {
+    "command": "pwd",
+    "cwd": "/workspace/scratch/f60520cf1699/jarvis-cycle",
+    "exit_code": 0,
+    "target": "codex"
+  },
+  "execution_state": "native_github_read_and_local_binding_verified",
+  "fixture_context": {
+    "control": "paused",
+    "execution": "outcome_unknown",
+    "independent_target": "codex",
+    "ledger_retention": "Temporary fixture removed after verification; no installed registry or persistent worker created",
+    "memory_revision": 260,
+    "mission_id": "github-commit-read-20261201",
+    "state": "synthetic_isolated_not_operational"
+  },
+  "input_revision": "6399cf2dee1c2b3a9d0d744d93595e553ba2caeb",
+  "limitations": [
+    "Actual GitHub GET response, but supplied configuration/context are explicitly proposed/synthetic. This is an adapter read pilot, not worker dispatch, authenticated registry acceptance, provider delivery or independent approval.",
+    "Hashes verify retained bytes/declared identity, not collector/provider/reviewer authenticity. Successful scoped read does not establish future availability or any write permission.",
+    "Only selected commit metadata is retained, including ordinary Git author/committer metadata; no credentials, headers, unrelated chats or private diary content copied.",
+    "Native read belongs to this work receipt; nested envelope external_actions0 describes the local binding operation only. No operational ledger/paused mission or profile was edited.",
+    "All17 targets/business areas/four funding destinations and24 unpublished drafts/four previews retained. Trading Bots research/paper only; RoboParty deferred.",
+    "No merge/deploy/social publication/messages/spending/credentials/permissions/public-access/schedule changes; Studio/Newsletter untouched. Leases/failover/live supervision remain planned."
+  ],
+  "memory_revision": 260,
+  "metrics": {
+    "completed_items": 1,
+    "costs_recovery_time_review_effort_reliability_gain": "unmeasured",
+    "duplicate_candidates": 0,
+    "failed_local_attempts": 1,
+    "failed_provider_reads": 0,
+    "resolved_setup_errors": 1,
+    "revision_conflicts": 0,
+    "selected_provider_commit_reads": 1,
+    "synthetic_refusals": 5,
+    "worker_dispatches": 0
+  },
+  "mission_id": "github-commit-read-20261201",
+  "permitted_actions": [
+    "named_repository_read",
+    "isolated_local_adapter_check",
+    "expected_head_draft_evidence_commit"
+  ],
+  "platform": "github",
+  "prior_work": "Read master260/receipt/shared requirement/Codex workflow/current branch/PR5/readiness/findings/existing adapter. Prior work complete; no active retry duplicated.",
+  "project_id": "ai-jarvis",
+  "proposed_configuration": {
+    "configuration_version": "github-read.v1",
+    "entries": [
+      {
+        "allowed_actions": [
+          "read"
+        ],
+        "destination_id": "repo-lippytm-jarvis-nexus-core",
+        "platform": "github",
+        "project_id": "ai-jarvis",
+        "resource_id": "lippytm/jarvis-nexus-core"
+      }
+    ],
+    "kind": "jarvis.destination_registry",
+    "registry_id": "read-pilot-proposal-20261201",
+    "revision": 1,
+    "schema_version": 1,
+    "source_revision": "6399cf2dee1c2b3a9d0d744d93595e553ba2caeb",
+    "visibility": "owner_private"
+  },
+  "record_sha256": "80b8b35ef7ca614f70618c5828af1a9ea3609b63cea7e3ac0c1f8276e55c6bd5",
+  "record_type": "actual_work_receipt",
+  "return_binding": {
+    "commit_ci": "master Page final cycle receipt",
+    "destination_id": "repo-lippytm-jarvis-nexus-core",
+    "response_sha256": "5ee2ca3b16e6e7538bc55847dc36d047ba61cc918918b864e372f8f52f24c803",
+    "source_revision": "6399cf2dee1c2b3a9d0d744d93595e553ba2caeb"
+  },
+  "schema_version": 1,
+  "visibility": "owner_private"
+}

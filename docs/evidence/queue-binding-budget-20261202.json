@@ -1,0 +1,111 @@
+{
+  "approval_state": "independent_and_owner_exact_revision_review_pending",
+  "artifact_sha256": {
+    "control_tower/handoffs.py": "6213227b86aae6f7ffa1d12c919517a643e39919422a6ad193184c794e26a71b",
+    "docs/HANDOFF_CONTEXT_PROFILE.md": "bea0270fc858738d9dadb7f972d2e2facff09805a9e5655c3b14503baa5a47f3",
+    "scripts/jarvis_network.py": "79f28c9f5799138dc99c4f8faef36a78f4ed1a62d96ab1f5ca17a4adb32ba816",
+    "tests/test_handoff_context.py": "4a408dfb0666c54a2547a9541735dba222cd09ae43a8a4ad07f5d85ce80a8570",
+    "tests/test_handoff_context_cli.py": "e0d7c71c8a0638edc61e9ebd4f792d8f57fc0f620772625d61a230782ee1b3e5"
+  },
+  "asset_id": "codex",
+  "budget": {
+    "additional_agents": 0,
+    "automatic_dispatch_retries": 0,
+    "items": 1,
+    "purchases": 0
+  },
+  "change": "Optional queue_report(max_bindings=N) and CLI --max-bindings, strict 1..1000 selected binding budget. Explicit report v7 binds budget in digest. Over-budget selection fails without partial successful output/file. None/omission retains exact v1-v6 reports; selectors and optional review/execution flags compose. No DB or strict v1 packet migration.",
+  "checkpoint": {
+    "next": "Reconcile exact publication CI, then independent exact-source review of v7 limit/default/privacy semantics before owner release; prior read/configuration and editorial review remain pending.",
+    "state": "queue_binding_budget_checked"
+  },
+  "checks": {
+    "assertions": [
+      "All6 earlier report versions and digests reconstruct exactly; explicit None is identical. Strict API misuse rejects before transaction.",
+      "Over-budget full scope refuses, exact-bound/empty/narrowed scope succeeds. No read writes; paused/unknown and independent blocked profiles preserved.",
+      "Changed budget, selected context and optional flags invalidate snapshots; unrelated mission edit leaves selected snapshot stable.",
+      "Read-only reopen retains exact scoped report/private context; public context retrieval refused, source DB bytes unchanged.",
+      "Actual CLI subprocess saves fresh0600 report, refuses overwrite/stale/oversized outputs without partial files; malformed/out-of-range budget cannot create absent DB/output directories."
+    ],
+    "baseline": "Feature addition, not a repaired production defect; no failing behavior baseline claimed.",
+    "diff_check": "passed",
+    "focused": {
+      "log_sha256": "3966f457affb6f25c925594fd327c59a10d6f696919506a17582aa745456d536",
+      "passed": true,
+      "tests": 4
+    },
+    "full": {
+      "errors": 0,
+      "failures": 0,
+      "passed": true,
+      "record_sha256": "83a150c4a9f0b32e4e5d19b1e8d7a1d1497a2849f8cef6ed9636d0572570af21",
+      "skipped": 0,
+      "syntax_files": 74,
+      "tests": 639
+    },
+    "portable_targets": 17,
+    "web": {
+      "failures": 0,
+      "log_sha256": "7534f2d1b0fabccc05d997320a292b18e1462a31fe1462f24b269b233db90fd9",
+      "skipped": 0,
+      "tests": 181
+    }
+  },
+  "configuration_version": "codex.engineering.v1",
+  "execution_probe": {
+    "command": "pwd",
+    "cwd": "/workspace/scratch/f60520cf1699/jarvis-cycle",
+    "exit_code": 0,
+    "target": "codex"
+  },
+  "execution_state": "local_build_and_checks_passed",
+  "input_revision": "589a974125a853e2ffb1165f3c179c41431150d7",
+  "kind": "jarvis.engineering_work_receipt",
+  "limitations": [
+    "Selected result cardinality only; not bounds on rows scanned, parsing bytes, I/O, wall time, or ACL isolation. Existing stored-record validation applies until over-budget refusal.",
+    "Synthetic local fixtures, not authenticated worker execution, mission completion or live connections. No operational ledger, permission, hold, review or attempt counter edited.",
+    "No pagination, leases, automatic failover or worker dispatch; hashes and local review flags do not authenticate reviewers or authorize release.",
+    "Actual prior dated GitHub read pilot retained; configuration acceptance and independent review still pending. No duplicate pilot.",
+    "All17 targets/business areas, funding customer/partner routes, 24 unpublished drafts/four previews retained; seven source PROJECTS separate. Trading Bots research/backtesting/paper only; RoboParty deferred.",
+    "No merge/deployment/publication/messages/spending/credentials/permissions/public-access/schedule changes; Studio/Newsletter untouched."
+  ],
+  "memory_revision": 261,
+  "metrics": {
+    "completed_items": 1,
+    "costs_recovery_time_review_effort_reliability_gain": "unmeasured",
+    "duplicate_candidates": 0,
+    "failed_test_attempts": 0,
+    "operational_dispatches": 0,
+    "revision_conflicts": 0,
+    "unexpected_final_test_failures": 0
+  },
+  "mission_id": "queue-binding-budget-20261202",
+  "permitted_actions": [
+    "local_development",
+    "local_tests",
+    "draft_branch_commit",
+    "ci_read",
+    "master_page_receipt"
+  ],
+  "platform": "codex",
+  "project_id": "ai-jarvis",
+  "record_sha256": "dc7efe66bfc4e1a97012ab6784dbd9cf1b34b74eb71f4913ce6b60d8f61b9e67",
+  "return_binding": {
+    "changed_files": [
+      "control_tower/handoffs.py",
+      "scripts/jarvis_network.py",
+      "tests/test_handoff_context.py",
+      "tests/test_handoff_context_cli.py",
+      "docs/HANDOFF_CONTEXT_PROFILE.md"
+    ],
+    "commit_ci": "master Page final cycle receipt"
+  },
+  "schema_version": 1,
+  "source_provenance": [
+    "current master Page receipt at memory261",
+    "docs/CODEX_JARVIS_READINESS.md at input revision",
+    "current queue implementation and existing regressions",
+    "PR5 current review comments; no paid review requested"
+  ],
+  "visibility": "owner_private"
+}

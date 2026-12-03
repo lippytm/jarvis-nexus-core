@@ -1,0 +1,87 @@
+{
+  "approval_state": "author_preparation_only_independent_and_owner_review_pending",
+  "artifact_sha256": {
+    "docs/PR5_CURRENT_REVIEW_ENTRY_20261107.md": "3cdb0f6fd1ae9981fa13373da77c7627de109b2fd7a028f871fb7083d2644fce"
+  },
+  "asset_id": "codex",
+  "budget": {
+    "additional_agents": 0,
+    "automatic_dispatch_retries": 0,
+    "items": 1,
+    "purchases": 0
+  },
+  "change": "Prepend v6 queue execution metadata/v7 result-budget review slice to existing reviewer entry; previous bytes retained verbatim. Author preparation only, not dispatched.",
+  "checkpoint": {
+    "next": "Reconcile publication CI, then obtain independent review of selected83c9560/memory264 queue metadata/budget slice before owner release.",
+    "state": "queue_review_material_prepared_not_dispatched"
+  },
+  "checks": {
+    "final_receipt_intake": "Final receipt intake/refusal results in master Page; excluded here to avoid self-referential file-byte evidence.",
+    "focused": {
+      "command": "python -m unittest tests.test_handoff_context.ContextTests.test_queue_binding_budget_refuses_partial_results_and_preserves_scoped_restart tests.test_handoff_context_cli.ContextCLITests.test_cli_queue_binding_budget_has_no_partial_file_and_binds_scope_and_limit tests.test_handoff_context.ContextTests.test_queue_execution_metadata_is_opt_in_scoped_private_and_restart_safe tests.test_handoff_context_cli.ContextCLITests.test_cli_queue_execution_metadata_saves_private_snapshot_and_refuses_stale_output",
+      "log_sha256": "3f58ef814605733a020382b492c6c539d21a9236a5d987e6254e87cb50f99872",
+      "passed": true,
+      "tests": 4
+    },
+    "full_local_suite": "Not repeated for documentation-only preparation; publication CI separately recorded.",
+    "receipt_bodies_rehashed": 2,
+    "source_manifest": {
+      "historical_body_retained_verbatim": true,
+      "memory_revision": 264,
+      "original_review_entry_sha256": "0490dd40ec130068eca11190241212de4f714b84d8b2c98d4c509f063e501a3a",
+      "source_revision": "83c95604473a5da429d39997c94bfd35324b66cd",
+      "source_sha256": {
+        "control_tower/handoffs.py": "6213227b86aae6f7ffa1d12c919517a643e39919422a6ad193184c794e26a71b",
+        "control_tower/network_contract.py": "b0d85a821232988d9727e18b4a299c9f29c0918a49a0ece226159917f95de6e7",
+        "docs/CODEX_JARVIS_READINESS.md": "2d6d219bf0bffc32da69b2ac3666380f13c2740f6e90d9383283699057cb1757",
+        "docs/HANDOFF_CONTEXT_PROFILE.md": "bea0270fc858738d9dadb7f972d2e2facff09805a9e5655c3b14503baa5a47f3",
+        "docs/evidence/queue-binding-budget-20261202.json": "035194333d79967931e70a4f5da88934bbb5879fcf5432e4585e9ff63896bbf1",
+        "docs/evidence/queue-execution-metadata-20261201.json": "673c34c2fb8107712609ea9121b66fc101ea44438462c1fb54e5dfc76153ae3a",
+        "scripts/jarvis_network.py": "79f28c9f5799138dc99c4f8faef36a78f4ed1a62d96ab1f5ca17a4adb32ba816",
+        "tests/test_handoff_context.py": "4a408dfb0666c54a2547a9541735dba222cd09ae43a8a4ad07f5d85ce80a8570",
+        "tests/test_handoff_context_cli.py": "e0d7c71c8a0638edc61e9ebd4f792d8f57fc0f620772625d61a230782ee1b3e5"
+      }
+    },
+    "syntax_files": 74
+  },
+  "configuration_version": "codex.engineering.v1",
+  "execution_probe": {
+    "command": "pwd",
+    "cwd": "/workspace/scratch/f60520cf1699/jarvis-cycle",
+    "exit_code": 0,
+    "target": "codex"
+  },
+  "execution_state": "review_material_prepared",
+  "input_revision": "83c95604473a5da429d39997c94bfd35324b66cd",
+  "limitations": [
+    "No independent review or authenticated reviewer/provider delivery. Exact-source preparation only, not whole-PR approval.",
+    "No production/test/schema or operational ledger change; no source release, merge, deployment, publication, messages, spending, credentials, permissions, public access or schedule changes.",
+    "All17 targets/business areas retained; Trading Bots paper/research only, RoboParty deferred, Studio/Newsletter untouched. Leases/failover planned."
+  ],
+  "memory_revision": 264,
+  "metrics": {
+    "completed_items": 1,
+    "costs_recovery_time_review_effort_reliability_gain": "unmeasured",
+    "duplicate_candidates": 0,
+    "failed_test_attempts": 0,
+    "operational_dispatches": 0,
+    "revision_conflicts": 0
+  },
+  "mission_id": "queue-review-refresh-20261203",
+  "permitted_actions": [
+    "local_documentation",
+    "local_checks",
+    "draft_branch_commit",
+    "ci_read",
+    "master_page_receipt"
+  ],
+  "platform": "codex",
+  "project_id": "ai-jarvis",
+  "record_sha256": "8e35e494adf33bdaa221fa4833eeddd6ac9b191d451edc4ac84e00194beb2dbd",
+  "record_type": "actual_work_receipt",
+  "return_binding": {
+    "commit_ci": "master Page final cycle receipt"
+  },
+  "schema_version": 1,
+  "visibility": "owner_private"
+}

@@ -1,0 +1,10 @@
+{
+  "connector": "github",
+  "evidence_url": "https://api.github.com/repos/lippytm/jarvis-nexus-core/git/commits/6399cf2dee1c2b3a9d0d744d93595e553ba2caeb",
+  "observed_at": "2026-12-01T23:31:36.219665+00:00",
+  "operation": "read",
+  "record_sha256": "c5a9111ce95da5a38e9aa75624f4e39d3fb66a1420986872ce2e58957c32dc8b",
+  "response_sha256": "5ee2ca3b16e6e7538bc55847dc36d047ba61cc918918b864e372f8f52f24c803",
+  "scope": "Selected native-tool Git-data commit read for current draft engineering source; no worker dispatch.",
+  "source_revision": "6399cf2dee1c2b3a9d0d744d93595e553ba2caeb"
+}

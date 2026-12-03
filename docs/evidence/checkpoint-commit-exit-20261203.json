@@ -1,0 +1,91 @@
+{
+  "approval_state": "independent_and_owner_exact_revision_review_pending",
+  "artifact_sha256": {
+    "tests/test_handoff_context.py": "b8930521de5c77311cc3eb77f24732fb747c7c33933e6b74ec4aae3640eae484"
+  },
+  "asset_id": "codex",
+  "budget": {
+    "additional_agents": 0,
+    "automatic_dispatch_retries": 0,
+    "items": 1,
+    "purchases": 0
+  },
+  "change": "Add one real-subprocess regression for first checkpoint commit: child exits before commit versus immediately after commit without returning capture receipt. Production source/API/schema unchanged.",
+  "checkpoint": {
+    "next": "Reconcile publication CI, then independent review of new checkpoint exit coverage; prepared v6/v7 exact-source review remains pending, not dispatched.",
+    "state": "first_checkpoint_commit_boundary_checked"
+  },
+  "checks": {
+    "assertions": [
+      "Two actual bounded child processes exit70 before SQLite commit and exit71 after commit; no stdout/stderr or capture acknowledgment.",
+      "Before-commit reopen retains version2 and no checkpoint table/row. After-commit reopen retains version3 and exactly one recoverable checkpoint. Read-only inspection after opening leaves bytes unchanged.",
+      "Both independent profiles and proposed review state remain exact; paused/outcome_unknown and independent blocked states, attempts and private/public boundary retained.",
+      "Explicit local capture after observing durable state returns duplicate only for committed phase; subsequent duplicate adds no second row. Unknown outcome still prevents export."
+    ],
+    "baseline": "New coverage for an untested commit boundary, not a repaired production defect; no failed behavior baseline claimed.",
+    "diff_check": "passed",
+    "focused": {
+      "log_sha256": "9a4dc949544c323684a2cf299b8369047feb59c98c6bc0c983500bd8dcb7605f",
+      "passed": true,
+      "tests": 3
+    },
+    "full": {
+      "errors": 0,
+      "failures": 0,
+      "passed": true,
+      "record_sha256": "06b10e53b1d535a48230b5030bfdee1aa528a4dfd4e4e4ad959da58383c03821",
+      "skipped": 0,
+      "syntax_files": 74,
+      "tests": 640
+    },
+    "portable_targets": 17,
+    "web": {
+      "failures": 0,
+      "log_sha256": "d1a63ff96e2eab72e7047f0f6d94a1acec6113b8aa8a66d46e04e063baafdbaf",
+      "skipped": 0,
+      "tests": 181
+    }
+  },
+  "configuration_version": "codex.engineering.v1",
+  "execution_probe": {
+    "command": "pwd",
+    "cwd": "/workspace/scratch/f60520cf1699/jarvis-cycle",
+    "exit_code": 0,
+    "target": "codex"
+  },
+  "execution_state": "local_test_and_checks_passed",
+  "input_revision": "8973e5574ffaa642e7f3f03f5a1e05d91ddaf09a",
+  "limitations": [
+    "Synthetic isolated SQLite copies and process exits only, not power-loss/OS-crash durability, authenticated worker delivery, live failure recovery or measured reliability improvement.",
+    "No operational ledger edited, worker retry dispatched, or restart/reconnect controller, lease or automatic failover implemented. Explicit synthetic capture reconciliation is not automated replay.",
+    "No production/API/schema behavior change; no expanded authorization. All17 targets/business areas/four funding destinations/24 unpublished drafts/four previews retained; seven source PROJECTS separate.",
+    "Trading Bots research/backtesting/paper only, RoboParty deferred. No merge/deploy/publication/messages/spending/credentials/permissions/public-access/schedule changes; Studio/Newsletter untouched."
+  ],
+  "memory_revision": 266,
+  "metrics": {
+    "completed_items": 1,
+    "costs_recovery_time_review_effort_reliability_gain": "unmeasured",
+    "duplicate_candidates": 0,
+    "failed_test_attempts": 0,
+    "operational_dispatches": 0,
+    "revision_conflicts": 0,
+    "simulated_process_exits": 2
+  },
+  "mission_id": "checkpoint-commit-exit-20261203",
+  "permitted_actions": [
+    "local_test_development",
+    "local_checks",
+    "draft_branch_commit",
+    "ci_read",
+    "master_page_receipt"
+  ],
+  "platform": "codex",
+  "project_id": "ai-jarvis",
+  "record_sha256": "bd47c83561133abd391d7257f2aef5c5c5b805ac517ace9d6f6116ad6b8e44b2",
+  "record_type": "actual_work_receipt",
+  "return_binding": {
+    "commit_ci": "master Page final cycle receipt"
+  },
+  "schema_version": 1,
+  "visibility": "owner_private"
+}

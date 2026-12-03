@@ -1,0 +1,91 @@
+{
+  "approval_state": "author_preparation_only_independent_and_owner_review_pending",
+  "artifact_sha256": {
+    "docs/PR5_CURRENT_REVIEW_ENTRY_20261107.md": "0490dd40ec130068eca11190241212de4f714b84d8b2c98d4c509f063e501a3a"
+  },
+  "asset_id": "codex",
+  "budget": {
+    "additional_agents": 0,
+    "automatic_dispatch_retries": 0,
+    "items": 1,
+    "purchases": 0
+  },
+  "change": "Prepend exact current-source revision-history/publication-budget review slice to existing entry; all previous material retained verbatim.",
+  "checkpoint": {
+    "next": "Reconcile publication CI, then independent exact-source review of selected 84608160/memory257 before owner release; authenticated registry/audience/provider delivery remains unfinished.",
+    "state": "review_material_prepared_not_dispatched"
+  },
+  "checks": {
+    "final_receipt_intake": "Final receipt intake/refusal results recorded in master Page to avoid self-referential file-digest evidence.",
+    "focused": {
+      "command": "python -m unittest tests.test_handoff_context.ContextTests.test_backup_rejects_archived_memory_and_schema_regressions tests.test_handoff_context.ContextTests.test_archive_terminal_history_retains_all_valid_context_versions_and_upgrades tests.test_handoff_context_cli.ContextCLITests.test_backup_budget_expiry_after_validation_or_file_sync_refuses_publication tests.test_handoff_context_cli.ContextCLITests.test_backup_fsync_failures_preserve_source_and_reconcilable_output",
+      "log_sha256": "bbb17d37f4aff1504bd3c29e594020df481ecca599ce8980549aa53022d8879b",
+      "passed": true,
+      "tests": 4
+    },
+    "full_local_suite": "Not repeated for documentation-only change; publication CI recorded separately.",
+    "receipt_bodies_rehashed": 3,
+    "source_manifest": {
+      "historical_body_retained_verbatim": true,
+      "memory_revision": 257,
+      "original_review_entry_sha256": "60c08d3ed349928e2b90556b4850c9ad37384631789e7e4dfa0f5071767641d3",
+      "source_revision": "846081604431731a023e916c9a933eb01b990ce9",
+      "source_sha256": {
+        "control_tower/handoffs.py": "b69ef67202a32f93550e80d1a7374b8f9a43219aafe1a4bdff1bd2c7ef9c3942",
+        "control_tower/network_contract.py": "b0d85a821232988d9727e18b4a299c9f29c0918a49a0ece226159917f95de6e7",
+        "docs/CODEX_JARVIS_READINESS.md": "2d6d219bf0bffc32da69b2ac3666380f13c2740f6e90d9383283699057cb1757",
+        "docs/HANDOFF_CONTEXT_PROFILE.md": "590b9b94b94a9b8bfff4139578124e9981967fabcb8fe5a867cf85cf3a417e7c",
+        "docs/LOCAL_REVIEW_RECOVERY_RUNBOOK.md": "a795d6f8dd03ebeb3f2985bdb72f9d39911d78d5eeef21306170bb793ca18c0c",
+        "docs/evidence/archive-multi-reviewer-compatibility-20261126.json": "f26d4af167a2038e1f8c9fd73695b118b47aa4789daf35e88e43c8da633cf3c6",
+        "docs/evidence/archive-revision-monotonicity-20261127.json": "7d822ea38f314d52ff17b698f7adf29a9836cddb6c12cd6a5e6a51cd1de5459d",
+        "docs/evidence/backup-publication-budget-20261127.json": "caeed93a19299a499d9a11ea67109b76358ac20275345b0f7f329f9a0341a131",
+        "scripts/jarvis_network.py": "5c3708effab5ba9d7a18549530b3ab5b88977955469c51c8f4e6af6ba7773953",
+        "tests/test_handoff_context.py": "34477d2bb5c79051963546d49290826a0a729b7d04311a6db50eeaeb89a02d37",
+        "tests/test_handoff_context_cli.py": "c94b2dfc1929dfc42fa87c02d94e09231778530cc08b787a8aeb0f47476e4d90"
+      }
+    },
+    "syntax": {
+      "files": 74,
+      "passed": true
+    }
+  },
+  "configuration_version": "codex.engineering.v1",
+  "execution_probe": {
+    "command": "pwd",
+    "cwd": "/workspace/scratch/f60520cf1699",
+    "exit_code": 0,
+    "target": "codex"
+  },
+  "execution_state": "review_material_prepared_not_dispatched",
+  "input_revision": "846081604431731a023e916c9a933eb01b990ce9",
+  "limitations": [
+    "Author preparation is not independent evaluation, authenticated delivery, accepted procedure or owner release.",
+    "No production code/tests/schema/operational record or provider connection changed. Old review selections remain historical.",
+    "All17 portable targets/business areas retained; Trading Bots paper/research only; RoboParty deferred; owner and external-action limits unchanged."
+  ],
+  "memory_revision": 257,
+  "metrics": {
+    "completed_items": 1,
+    "costs_recovery_time_review_effort_reliability_gain": "unmeasured",
+    "duplicate_candidates": 0,
+    "operational_dispatches": 0,
+    "revision_conflicts": 0
+  },
+  "mission_id": "backup-review-refresh-20261130",
+  "permitted_actions": [
+    "inspect",
+    "prepare_existing_review_entry",
+    "test",
+    "expected_head_draft_commit"
+  ],
+  "platform": "codex",
+  "prior_work": "Read master257/current source/PR5/readiness/shared requirement/findings. Prior work complete, no active retry. Prior checkout remains available; a fresh isolated clone matches current head. No environment outage or automatic recovery claimed.",
+  "project_id": "ai-jarvis",
+  "record_sha256": "4bb824bae4866c1f0e80165ca50a4e66f86d77e612dfcb4f6b667fcffa454ed8",
+  "record_type": "actual_work_receipt",
+  "return_binding": {
+    "commit_ci": "master Page final cycle receipt"
+  },
+  "schema_version": 1,
+  "visibility": "owner_private"
+}
