@@ -1,3 +1,81 @@
+# PR #5 current engineering review entry — December 3, 2026
+
+## Bounded queue metadata and result-budget review
+
+**Author preparation only; independent evaluation and owner release pending.**
+Selected source `83c95604473a5da429d39997c94bfd35324b66cd`, master memory264. The November30
+backup review and all older material are retained verbatim below. This new slice
+selects v6 per-binding execution metadata and v7 selected-result budgets. It is
+not evaluator dispatch, authenticated delivery, accepted procedure or whole-PR approval.
+
+### Concrete review questions
+
+| Slice | Acceptance check | Evidence boundary |
+| --- | --- | --- |
+| Compatibility | Omitted/None max_bindings preserves exact v1–v6 report shapes and digests. Omitted/False execution metadata preserves v1–v5. New options compose with project/mission/platform/destination and review flags. | Separate versioned report only; no strict-v1 packet or storage migration. |
+| Whole-result refusal | Strict integer1..1000; reject booleans and invalid API values before a transaction and invalid CLI values before ledger open. Over-budget scope must return no successful partial report or output file; exact-bound/empty/narrowed scopes remain valid. | Selected output cardinality only, not a limit on scanned rows, parsing bytes, I/O, wall time or ACL isolation. Stored-record validation applies until refusal. |
+| Privacy and holds | v6 includes recorded execution/control/attempt values without private detail/reference URLs. Preserve unknown/paused, blocked/legacy and contextless records, independent missions and private/public boundaries across read-only restart. | Opaque IDs/digests remain sensitive; locally recorded values do not establish authenticated execution or verified completion. |
+| Snapshot binding | Changed selected context, budget or option flags invalidate the digest; an unrelated mission edit leaves the selected snapshot stable. Retain fresh0600 output, no-overwrite and no read writes. | A digest observation is not a lease, authenticated reviewer, worker eligibility check or later release gate. |
+
+### Exact source manifest
+
+These nine selected Git blob hashes are narrower than the whole PR. Both selected
+actual-work receipt body checksums were recomputed by the author.
+
+| Input file | SHA-256 |
+| --- | --- |
+| [control_tower/handoffs.py](https://github.com/lippytm/jarvis-nexus-core/blob/83c95604473a5da429d39997c94bfd35324b66cd/control_tower/handoffs.py) | `6213227b86aae6f7ffa1d12c919517a643e39919422a6ad193184c794e26a71b` |
+| [control_tower/network_contract.py](https://github.com/lippytm/jarvis-nexus-core/blob/83c95604473a5da429d39997c94bfd35324b66cd/control_tower/network_contract.py) | `b0d85a821232988d9727e18b4a299c9f29c0918a49a0ece226159917f95de6e7` |
+| [scripts/jarvis_network.py](https://github.com/lippytm/jarvis-nexus-core/blob/83c95604473a5da429d39997c94bfd35324b66cd/scripts/jarvis_network.py) | `79f28c9f5799138dc99c4f8faef36a78f4ed1a62d96ab1f5ca17a4adb32ba816` |
+| [tests/test_handoff_context.py](https://github.com/lippytm/jarvis-nexus-core/blob/83c95604473a5da429d39997c94bfd35324b66cd/tests/test_handoff_context.py) | `4a408dfb0666c54a2547a9541735dba222cd09ae43a8a4ad07f5d85ce80a8570` |
+| [tests/test_handoff_context_cli.py](https://github.com/lippytm/jarvis-nexus-core/blob/83c95604473a5da429d39997c94bfd35324b66cd/tests/test_handoff_context_cli.py) | `e0d7c71c8a0638edc61e9ebd4f792d8f57fc0f620772625d61a230782ee1b3e5` |
+| [docs/HANDOFF_CONTEXT_PROFILE.md](https://github.com/lippytm/jarvis-nexus-core/blob/83c95604473a5da429d39997c94bfd35324b66cd/docs/HANDOFF_CONTEXT_PROFILE.md) | `bea0270fc858738d9dadb7f972d2e2facff09805a9e5655c3b14503baa5a47f3` |
+| [docs/CODEX_JARVIS_READINESS.md](https://github.com/lippytm/jarvis-nexus-core/blob/83c95604473a5da429d39997c94bfd35324b66cd/docs/CODEX_JARVIS_READINESS.md) | `2d6d219bf0bffc32da69b2ac3666380f13c2740f6e90d9383283699057cb1757` |
+| [docs/evidence/queue-execution-metadata-20261201.json](https://github.com/lippytm/jarvis-nexus-core/blob/83c95604473a5da429d39997c94bfd35324b66cd/docs/evidence/queue-execution-metadata-20261201.json) | `673c34c2fb8107712609ea9121b66fc101ea44438462c1fb54e5dfc76153ae3a` |
+| [docs/evidence/queue-binding-budget-20261202.json](https://github.com/lippytm/jarvis-nexus-core/blob/83c95604473a5da429d39997c94bfd35324b66cd/docs/evidence/queue-binding-budget-20261202.json) | `035194333d79967931e70a4f5da88934bbb5879fcf5432e4585e9ff63896bbf1` |
+
+### Reproduce, inspect and return
+
+The following four existing behavior tests passed at the selected input. All74
+tracked Python files syntax-compiled separately. No source/test/schema behavior
+changes are introduced by this review preparation.
+
+```sh
+python -m unittest tests.test_handoff_context.ContextTests.test_queue_binding_budget_refuses_partial_results_and_preserves_scoped_restart tests.test_handoff_context_cli.ContextCLITests.test_cli_queue_binding_budget_has_no_partial_file_and_binds_scope_and_limit tests.test_handoff_context.ContextTests.test_queue_execution_metadata_is_opt_in_scoped_private_and_restart_safe tests.test_handoff_context_cli.ContextCLITests.test_cli_queue_execution_metadata_saves_private_snapshot_and_refuses_stale_output
+```
+
+Use this refresh receipt's `checks.source_manifest` with `check-review-files`,
+the exact receipt file-byte SHA-256, source/memory guards and all four identity
+guards: project ai-jarvis, mission queue-review-refresh-20261203, asset codex,
+platform codex. Optional --verify-git-head checks the declared root/HEAD, not
+clean status, unselected bytes, signatures, reviewer identity or future changes.
+Intake success is selected-file integrity evidence, not evaluator acceptance.
+
+Return selected source `83c95604473a5da429d39997c94bfd35324b66cd`, memory264, reviewed file hashes,
+concrete findings or explicitly scoped no-findings, severity/reproduction, actual
+checks, uncertainty and next action. Later implementation changes need fresh
+exact-source review. Proposed procedures/memory writes remain distinct from
+accepted facts and actual work receipts. Exclude secrets and unrelated private chats.
+
+Selected input [push CI](https://github.com/lippytm/jarvis-nexus-core/actions/runs/46943303733)
+and [PR CI](https://github.com/lippytm/jarvis-nexus-core/actions/runs/46943966220)
+passed639 Python/74 syntax/181 web/282 container tests plus Compose checks. PR CI
+used merge fixture35220d9304cce7c67be9df67954f2671989f90b9. These are prior
+input results, not this documentation publication's CI or independent approval.
+Final publication verification belongs in the master cycle receipt.
+
+All17 targets/business areas and the full portfolio retained; seven source PROJECTS
+remain separate. Codex is distinct from ChatGPT/OpenAI API/GitHub. Prior actual
+GitHub read evidence and proposed configuration acceptance remain separate.
+Trading Bots stays research/backtesting/paper only; RoboParty deferred. No new
+agents, live connection, dispatch, merge/deploy/publication/messages/spending,
+credential/permission/public-access or schedule change. Studio/Newsletter untouched.
+Leases/failover remain planned; costs/recovery time/review effort/reliability gain unmeasured.
+
+---
+
+## Historical November 30 source-bound review entry (retained verbatim)
+
 # PR #5 current engineering review entry — November 30, 2026
 
 ## Bounded revision history and publication budget review
