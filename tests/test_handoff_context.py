@@ -1075,6 +1075,85 @@ class ContextTests(unittest.TestCase):
             self.assertEqual(before, {t: [tuple(r) for r in restarted.db.execute("SELECT * FROM " + t)] for t in tables})
 
     @unittest.skipIf(sys.platform == "win32", "pipe readiness barrier requires POSIX")
+    def test_first_checkpoint_survives_process_exit_at_commit_boundary(self):
+        self.profile = self.destination_profile()
+        self.profile["control"]["state"] = "paused"
+        self.profile["execution"]["state"] = "outcome_unknown"
+        saved = self.save()
+        self.stage("mission-two", target="gemini")
+        independent = self.context("mission-two")
+        self.ledger.save_context(independent, expected_revision=0)
+        paths = {}
+        for phase in ("before", "after"):
+            paths[phase] = self.path.with_name(f"first-checkpoint-{phase}.sqlite3")
+            with sqlite3.connect(paths[phase]) as target:
+                self.ledger.db.backup(target)
+        self.ledger.close()
+        worker = '''
+import json, os, sys
+from control_tower.handoffs import HandoffLedger
+ledger = HandoffLedger(sys.argv[1])
+connection = ledger.db
+assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
+class ExitAtCommit:
+    def __getattr__(self, name):
+        return getattr(connection, name)
+    def commit(self):
+        assert connection.in_transaction
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert connection.execute("SELECT count(*) FROM context_checkpoints").fetchone()[0] == 1
+        if sys.argv[3] == "before":
+            os._exit(70)
+        connection.commit()
+        os._exit(71)
+ledger.db = ExitAtCommit()
+ledger.checkpoint_context("mission-one", **json.loads(sys.argv[2]))
+raise AssertionError("worker unexpectedly returned a capture receipt")
+'''
+        args = dict(expected_sha256=saved["context_sha256"], expected_source_revision=REVISION,
+                    expected_memory_revision=1, expected_revision=1)
+        for phase, path in paths.items():
+            with self.subTest(commit_boundary=phase):
+                child = subprocess.run([sys.executable, "-c", worker, str(path), json.dumps(args), phase],
+                    cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True, timeout=15)
+                self.assertEqual(child.returncode, 70 if phase == "before" else 71, child.stderr)
+                self.assertEqual((child.stdout, child.stderr), ("", ""))
+                with HandoffLedger(path, read_only=True) as reader:
+                    unchanged = path.read_bytes()
+                    self.assertEqual(reader.db.execute("PRAGMA user_version").fetchone()[0],
+                        2 if phase == "before" else 3)
+                    index = reader.list_checkpoints("mission-one")
+                    self.assertEqual(len(index["checkpoints"]), 0 if phase == "before" else 1)
+                    self.assertFalse(index["retry_authorized"])
+                    for identifier, profile in (("mission-one", self.profile), ("mission-two", independent)):
+                        loaded = reader.load_context(identifier, expected_source_revision=REVISION,
+                            expected_memory_revision=1)
+                        self.assertEqual(loaded["profile"], profile)
+                        self.assertEqual(loaded["review_state"], "proposed")
+                    if phase == "before":
+                        self.assertFalse(reader.db.execute("SELECT 1 FROM sqlite_master WHERE name='context_checkpoints'").fetchone())
+                    else:
+                        checkpoint = reader.load_checkpoint("mission-one", 1,
+                            **{k: v for k, v in args.items() if k != "expected_revision"})
+                        self.assertEqual(checkpoint["profile"], self.profile)
+                        self.assertFalse(checkpoint["retry_authorized"])
+                    with self.assertRaisesRegex(ValueError, "private context"):
+                        reader.load_context("mission-one", expected_source_revision=REVISION,
+                            expected_memory_revision=1, audience="public_candidate")
+                    self.assertEqual(path.read_bytes(), unchanged)
+                # Explicit local reconciliation after observing durable state;
+                # this is not a worker retry or an automatic replay controller.
+                with HandoffLedger(path) as reopened:
+                    captured = reopened.checkpoint_context("mission-one", **args)
+                    self.assertEqual(captured["duplicate"], phase == "after")
+                    self.assertTrue(reopened.checkpoint_context("mission-one", **args)["duplicate"])
+                    self.assertEqual(len(reopened.list_checkpoints("mission-one")["checkpoints"]), 1)
+                    self.assertEqual(reopened.load_context("mission-one", expected_source_revision=REVISION,
+                        expected_memory_revision=1)["profile"], self.profile)
+                    with self.assertRaisesRegex(ValueError, "unknown outcome"):
+                        reopened.export_context("mission-one", expected_sha256=saved["context_sha256"],
+                            expected_source_revision=REVISION, expected_memory_revision=1)
+
     def test_separate_process_open_waits_for_uncommitted_checkpoint_upgrade(self):
         import select
 
