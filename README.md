@@ -25,3 +25,13 @@ Jarvis-Nexus connects ChatGPT Business/OpenAI, Hostinger, GitHub and the swarm. 
 | `POST /nexus/dispatch` | `{target: hub|flow|blast, ...}` route a task into the swarm |
 
 Setup: copy `.env.example` to `.env` on the VPS and fill in keys. For auto-deploy, add repo secrets `HOSTINGER_VPS_HOST`, `HOSTINGER_VPS_USER`, `HOSTINGER_SSH_KEY`; `.github/workflows/deploy-hostinger.yml` then deploys on every push to `main`.
+
+## Redundancy & continuity
+
+| Layer | Protection |
+|---|---|
+| AI providers | Jarvis-Hub fails over primary → fallback → every other model with a key; a provider that fails 3 times is paused for 5 min (`HUB_BREAKER_THRESHOLD`, `HUB_BREAKER_COOLDOWN_MS`). |
+| Hub outage | `POST /nexus/dispatch {target:"hub"}` answers directly through ChatGPT/OpenAI when Hub is unreachable. |
+| VPS outage | `swarm-heartbeat.yml` checks every 15 min from GitHub, opens a `swarm-down` issue, optionally restarts the VPS via Hostinger API (`vars.HOSTINGER_AUTO_RESTART=true`), and closes the issue on recovery. |
+| Repo loss | `backup-repos.yml` bundles every repo weekly (90-day artifacts); restore with `git clone <name>.bundle`. |
+| Operator outage | Perplexity skills `jarvis-continuity` and `jarvis-swarm-ops` let another AI take over the runbook. |

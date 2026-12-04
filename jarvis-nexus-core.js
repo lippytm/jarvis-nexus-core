@@ -91,9 +91,9 @@ app.post('/nexus/github/dispatch', wrap(req => {
 }));
 
 // ── ChatGPT / OpenAI (ChatGPT Business key preferred when set) ────────────────
-app.post('/nexus/chatgpt', wrap(async req => {
+async function chatgpt(body) {
   const key = ENV.CHATGPT_BUSINESS_API_KEY || need('OPENAI_API_KEY');
-  const { prompt, system = 'You are Jarvis, the coordinator of the AI Jarvis Assistants Swarm.', model = ENV.OPENAI_MODEL || 'gpt-4o-mini' } = req.body || {};
+  const { prompt, system = 'You are Jarvis, the coordinator of the AI Jarvis Assistants Swarm.', model = ENV.OPENAI_MODEL || 'gpt-4o-mini' } = body || {};
   if (!prompt) { const e = new Error('prompt required'); e.status = 400; throw e; }
   const headers = { Authorization: `Bearer ${key}` };
   if (ENV.OPENAI_ORG_ID) headers['OpenAI-Organization'] = ENV.OPENAI_ORG_ID;
@@ -102,14 +102,22 @@ app.post('/nexus/chatgpt', wrap(async req => {
     body: { model, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }] }
   });
   return { model: data.model, text: data.choices?.[0]?.message?.content, usage: data.usage };
-}));
+}
+app.post('/nexus/chatgpt', wrap(req => chatgpt(req.body)));
 
 // ── Swarm dispatch: route a task to the right Jarvis service ──────────────────
 app.post('/nexus/dispatch', wrap(async req => {
   const { target = 'hub', ...payload } = req.body || {};
   const routes = { hub: `${SWARM.hub}/hub/generate`, flow: `${SWARM.flow}/flow/create`, blast: `${SWARM.blast}/blast/post` };
   if (!routes[target]) { const e = new Error(`target must be one of ${Object.keys(routes).join(', ')}`); e.status = 400; throw e; }
-  return call(routes[target], { method: 'POST', body: payload, timeoutMs: 90000 });
+  try {
+    return await call(routes[target], { method: 'POST', body: payload, timeoutMs: 90000 });
+  } catch (err) {
+    // Redundancy: if Jarvis-Hub is unreachable, answer directly through ChatGPT/OpenAI
+    if (target !== 'hub' || !payload.prompt || !(ENV.CHATGPT_BUSINESS_API_KEY || ENV.OPENAI_API_KEY)) throw err;
+    const direct = await chatgpt({ prompt: payload.prompt });
+    return { ...direct, failed_over: true, failover_reason: err.message };
+  }
 }));
 
 // ── Status: which integrations are configured + swarm service health ─────────

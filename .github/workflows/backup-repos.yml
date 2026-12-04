@@ -1,0 +1,26 @@
+name: Backup All Repositories
+# Weekly git bundles of every lippytm repo, kept as workflow artifacts (90 days).
+# Secret BACKUP_GH_TOKEN (read-only PAT) is needed to include private repos; without it only public repos are backed up.
+on:
+  schedule: [{ cron: '0 9 * * 0' }]
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.BACKUP_GH_TOKEN || github.token }}
+    steps:
+      - name: Bundle repos
+        run: |
+          mkdir -p bundles && cd bundles
+          if [ -n "${{ secrets.BACKUP_GH_TOKEN }}" ]; then list=$(gh repo list lippytm --limit 200 --json nameWithOwner -q '.[].nameWithOwner'); else list=$(gh repo list lippytm --limit 200 --visibility public --json nameWithOwner -q '.[].nameWithOwner'); fi
+          for r in $list; do
+            n=${r#*/}
+            git clone --mirror -q "https://x-access-token:${GH_TOKEN}@github.com/$r.git" "$n.git" && git -C "$n.git" bundle create "../$n.bundle" --all -q && rm -rf "$n.git" || echo "::warning::failed $r"
+          done
+          ls -la | tee ../manifest.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repo-bundles-${{ github.run_id }}
+          path: bundles/*.bundle
+          retention-days: 90

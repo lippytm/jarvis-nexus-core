@@ -1,0 +1,54 @@
+name: Swarm Heartbeat & Self-Heal
+# Runs on GitHub's servers, so it keeps watching even when the Hostinger VPS is down.
+# Secrets: JARVIS_PUBLIC_URL (e.g. https://jarvis.example.com), optional HOSTINGER_API_TOKEN + HOSTINGER_VM_ID
+# Variable: HOSTINGER_AUTO_RESTART=true to let it restart the VPS after 2 failed checks in a row
+on:
+  schedule: [{ cron: '*/15 * * * *' }]
+  workflow_dispatch:
+permissions: { issues: write, contents: read }
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    env:
+      URL: ${{ secrets.JARVIS_PUBLIC_URL }}
+      HTOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+      VM: ${{ secrets.HOSTINGER_VM_ID }}
+      AUTO: ${{ vars.HOSTINGER_AUTO_RESTART }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Check services
+        id: chk
+        run: |
+          if [ -z "$URL" ]; then echo "::notice::JARVIS_PUBLIC_URL not set; skipping"; echo "state=skip" >> $GITHUB_OUTPUT; exit 0; fi
+          down=""
+          for s in nexus hub flow blast; do
+            ok=0; for i in 1 2 3; do curl -fsS --max-time 10 "$URL/$s/health" >/dev/null && { ok=1; break; }; sleep 10; done
+            [ $ok = 1 ] || down="$down $s"
+          done
+          echo "down=$down" >> $GITHUB_OUTPUT
+          [ -z "$down" ] && echo "state=up" >> $GITHUB_OUTPUT || echo "state=down" >> $GITHUB_OUTPUT
+      - name: Open or update incident
+        if: steps.chk.outputs.state == 'down'
+        run: |
+          n=$(gh issue list --label swarm-down --state open --json number -q '.[0].number')
+          msg="$(date -u +%FT%TZ) down:${{ steps.chk.outputs.down }}"
+          if [ -z "$n" ]; then
+            gh label create swarm-down --color B60205 2>/dev/null || true
+            gh issue create --title "Jarvis swarm down" --label swarm-down --body "$msg"
+          else
+            gh issue comment "$n" --body "$msg"
+            # second consecutive failure -> optional self-heal
+            c=$(gh issue view "$n" --json comments -q '.comments | length')
+            # restart on the 2nd failed check, then at most once an hour (every 4th check)
+            if [ $((c % 4)) -eq 1 ] && [ "$AUTO" = "true" ] && [ -n "$HTOKEN" ] && [ -n "$VM" ]; then
+              curl -fsS -X POST -H "Authorization: Bearer $HTOKEN" "https://developers.hostinger.com/api/vps/v1/virtual-machines/$VM/restart" \
+                && gh issue comment "$n" --body "Self-heal: VPS restart requested via Hostinger API"
+            fi
+          fi
+      - name: Close incident on recovery
+        if: steps.chk.outputs.state == 'up'
+        run: |
+          for n in $(gh issue list --label swarm-down --state open --json number -q '.[].number'); do
+            gh issue close "$n" --comment "Recovered $(date -u +%FT%TZ): all services healthy"
+          done

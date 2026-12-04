@@ -246,6 +246,47 @@ async function callModel(modelKey, prompt, systemPrompt, maxTokens) {
 }
 
 // ============================================================
+// FAILOVER — try primary, routing fallback, then every other active model
+// whose provider has a key, skipping providers in cooldown (circuit breaker)
+// ============================================================
+const PROVIDER_KEYS = {
+  anthropic: () => process.env.ANTHROPIC_API_KEY,
+  openai: () => process.env.OPENAI_API_KEY || process.env.CHATGPT_BUSINESS_API_KEY,
+  google: () => process.env.GEMINI_API_KEY
+};
+const breaker = {}; // provider -> { failures, openUntil }
+const BREAKER_THRESHOLD = Number(process.env.HUB_BREAKER_THRESHOLD || 3);
+const BREAKER_COOLDOWN_MS = Number(process.env.HUB_BREAKER_COOLDOWN_MS || 5 * 60 * 1000);
+const providerAvailable = p => Boolean(PROVIDER_KEYS[p]?.()) && !((breaker[p]?.openUntil || 0) > Date.now());
+
+function failoverChain(task, firstKey) {
+  const routing = TASK_ROUTING[task] || TASK_ROUTING['general'];
+  const ordered = [firstKey, routing.primary, routing.fallback,
+    ...Object.keys(MODEL_REGISTRY).sort((a, b) => MODEL_REGISTRY[a].speed_rating - MODEL_REGISTRY[b].speed_rating)];
+  return [...new Set(ordered)].filter(k => MODEL_REGISTRY[k]?.active && providerAvailable(MODEL_REGISTRY[k].provider));
+}
+
+async function callWithFailover(task, firstKey, prompt, systemPrompt, maxTokens) {
+  const chain = failoverChain(task, firstKey);
+  if (!chain.length) throw new Error('No AI provider available: set ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY, or wait for cooldown');
+  const attempts = [];
+  for (const key of chain) {
+    const provider = MODEL_REGISTRY[key].provider;
+    if (!providerAvailable(provider)) continue;
+    try {
+      const result = await callModel(key, prompt, systemPrompt, maxTokens);
+      breaker[provider] = { failures: 0, openUntil: 0 };
+      return { ...result, attempts, failed_over: attempts.length > 0 };
+    } catch (err) {
+      const b = breaker[provider] = breaker[provider] || { failures: 0, openUntil: 0 };
+      if (++b.failures >= BREAKER_THRESHOLD) b.openUntil = Date.now() + BREAKER_COOLDOWN_MS;
+      attempts.push({ model: key, provider, error: err.message });
+    }
+  }
+  const e = new Error('All AI providers failed'); e.attempts = attempts; throw e;
+}
+
+// ============================================================
 // PERSONA SYSTEM — Hermes MemPalace integration
 // ============================================================
 const PERSONA_SYSTEM_PROMPTS = {
@@ -269,10 +310,10 @@ app.post('/hub/generate', async (req, res) => {
     const modelKey = model_override || routeToModel(task, priority);
     const systemPrompt = PERSONA_SYSTEM_PROMPTS[persona] || PERSONA_SYSTEM_PROMPTS['jarvis'];
 
-    const result = await callModel(modelKey, prompt, systemPrompt, max_tokens);
+    const result = await callWithFailover(task, modelKey, prompt, systemPrompt, max_tokens);
     res.json({ success: true, task, persona, priority, routed_to: modelKey, ...result });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(err.attempts ? 502 : 500).json({ error: err.message, attempts: err.attempts });
   }
 });
 
@@ -341,7 +382,9 @@ app.get('/hub/health', (req, res) => {
     version: '2.0.0',
     system: 'Jarvis-Hub — Private AI Model Registry',
     beats: 'HuggingFace',
-    integrations: ['anthropic', 'openai', 'chatgpt-business', 'google-gemini', 'zapier-webhook']
+    integrations: ['anthropic', 'openai', 'chatgpt-business', 'google-gemini', 'zapier-webhook'],
+    providers_available: Object.fromEntries(Object.keys(PROVIDER_KEYS).map(p => [p, providerAvailable(p)])),
+    breaker
   });
 });
 
