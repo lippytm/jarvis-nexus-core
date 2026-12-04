@@ -1,0 +1,31 @@
+name: Deploy to Hostinger VPS
+# Required repo secrets: HOSTINGER_VPS_HOST, HOSTINGER_VPS_USER, HOSTINGER_SSH_KEY
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['*.js', 'package.json', 'ecosystem.config.js']
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        id: s
+        env: { H: '${{ secrets.HOSTINGER_VPS_HOST }}' }
+        run: if [ -z "$H" ]; then echo "skip=true" >> $GITHUB_OUTPUT; echo "::notice::Hostinger secrets not set; skipping deploy"; fi
+      - name: Deploy over SSH
+        if: steps.s.outputs.skip != 'true'
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.HOSTINGER_VPS_HOST }}
+          username: ${{ secrets.HOSTINGER_VPS_USER }}
+          key: ${{ secrets.HOSTINGER_SSH_KEY }}
+          script: |
+            set -e
+            DIR="$HOME/jarvis-swarm"
+            if [ -d "$DIR/.git" ]; then cd "$DIR" && git pull --ff-only; else git clone https://github.com/lippytm/jarvis-nexus-core.git "$DIR" && cd "$DIR"; fi
+            npm install --omit=dev --no-audit --no-fund
+            [ -f .env ] || { echo "Missing $DIR/.env (copy .env.example)"; exit 1; }
+            set -a; . ./.env; set +a
+            pm2 startOrReload ecosystem.config.js --update-env && pm2 save
+            sleep 3; for p in 3002 3003 3004 3005; do curl -fsS "http://localhost:$p" -o /dev/null -w "$p %{http_code}\n" || true; done
